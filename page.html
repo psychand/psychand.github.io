@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$s_name | $s_full_name</title><meta name="description" content="$s_intro">
+<style>$css</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a href="#home" class="brand"><img class="mark" src="$logo" alt="" width="32" height="32">$s_name</a>
+<nav aria-label="Main navigation"><ul><li><a href="#home">Home</a></li><li><a href="#research">Research</a></li><li><a href="#people">People</a></li><li><a href="#publications">Publications</a></li><li><a href="#news">News</a></li><li><a href="#join">Join &amp; Contact</a></li></ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<section class="hero" id="home" aria-labelledby="headline"><div class="wrap">
+<div><p class="kicker">$s_full_name</p><h1 id="headline">$s_headline</h1><p class="lede">$s_intro</p><div class="actions"><a class="button" href="#research">Explore our research</a><a class="secondary" href="#join">Get involved</a></div></div>
+<figure class="figure attention-cover">
+<svg viewBox="0 0 540 410" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Selective attention</title>
+<desc id="cover-desc">Among a field of muted shapes, a mint diamond is brought into focus.</desc>
+<defs>
+  <linearGradient id="cover-field" x2="1" y2="1"><stop stop-color="#38294d"/><stop offset="1" stop-color="#251a35"/></linearGradient>
+  <radialGradient id="cover-light"><stop stop-color="#c4f4d2" stop-opacity=".24"/><stop offset="1" stop-color="#c4f4d2" stop-opacity="0"/></radialGradient>
+  <pattern id="cover-grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0v25" fill="none" stroke="#d8b9ec" stroke-opacity=".13"/></pattern>
+  <clipPath id="cover-frame"><rect x="12" y="12" width="516" height="386" rx="23"/></clipPath>
+</defs>
+<g clip-path="url(#cover-frame)">
+  <rect x="12" y="12" width="516" height="386" fill="url(#cover-field)"/>
+  <rect x="12" y="12" width="516" height="386" fill="url(#cover-grid)"/>
+  <circle cx="331" cy="177" r="138" fill="url(#cover-light)"/>
+  <path d="M52 60h21m-21 0v21m436-21h-21m21 0v21M52 315h21m-21 0v-21m436 21h-21m21 0v-21" fill="none" stroke="#bfa6cf" stroke-width="1.2" opacity=".7"/>
+  <g fill="none" stroke="#bfa6cf" stroke-width="2" opacity=".66">
+    <circle cx="110" cy="112" r="11"/><circle cx="223" cy="153" r="8"/><circle cx="417" cy="96" r="9"/><circle cx="427" cy="272" r="13"/><circle cx="241" cy="286" r="10"/>
+    <path d="m171 83 13 21h-26zm-53 140 13 21h-26zm336-76 11 18h-22zm-125 145 11 18h-22z"/>
+    <rect x="206" y="199" width="16" height="16" transform="rotate(16 214 207)"/><rect x="95" y="163" width="19" height="19" rx="3"/><rect x="449" y="211" width="20" height="20" rx="3"/><rect x="276" y="95" width="17" height="17" transform="rotate(16 284 103)"/>
+    <path d="m164 267 9 9m0-9-9 9m61-169 9 9m0-9-9 9m172 88 9 9m0-9-9 9m-53-103 10 10m0-10-10 10"/>
+  </g>
+  <g fill="#bfa6cf" opacity=".58"><circle cx="76" cy="211" r="3"/><circle cx="152" cy="147" r="4"/><circle cx="186" cy="179" r="3"/><circle cx="209" cy="251" r="4"/><circle cx="286" cy="246" r="3"/><circle cx="378" cy="278" r="4"/><circle cx="384" cy="129" r="3"/><circle cx="463" cy="114" r="3"/></g>
+  <g fill="none" stroke="#c8ead0">
+    <circle cx="331" cy="177" r="55" stroke-opacity=".64" stroke-dasharray="3 6"/>
+    <circle cx="331" cy="177" r="37" stroke-opacity=".7"/>
+    <path d="M331 112v17m0 96v17m-65-65h17m96 0h17" stroke-opacity=".75"/>
+  </g>
+  <path d="m331 154 23 23-23 23-23-23z" fill="#d6eadc"/>
+  <circle cx="331" cy="177" r="4" fill="#38294d"/>
+  <path d="M52 337h436" stroke="#c9b0db" stroke-opacity=".24"/>
+  <text x="53" y="367" fill="#f0e5f4" font-size="15" font-family="system-ui,sans-serif" font-weight="600" letter-spacing="1">SELECTIVE ATTENTION</text>
+</g>
+<rect x="12" y="12" width="516" height="386" rx="23" fill="none" stroke="#b29bc2" stroke-opacity=".5"/>
+</svg>
+</figure>
+</div></section>
+<div class="strip"><div class="wrap"><p>$s_affiliation</p></div></div>
+<section class="section" id="research" aria-labelledby="research-title"><div class="wrap">
+<p class="kicker">What we study</p><h2 id="research-title">Research</h2><p class="section-intro">$s_approach</p>
+<div class="cards">$projects</div>
+</div></section>
+<section class="section alt" id="people" aria-labelledby="people-title"><div class="wrap">
+<p class="kicker">The lab</p><h2 id="people-title">People</h2>
+$people
+</div></section>
+<section class="section" id="publications" aria-labelledby="publications-title"><div class="wrap">
+<p class="kicker">Papers and materials</p><h2 id="publications-title">Selected publications</h2>
+<p class="section-intro">$s_publications_intro</p>
+<div class="publication-list">$publications</div>
+</div></section>
+<section class="section alt" id="news" aria-labelledby="news-title"><div class="wrap">
+<p class="kicker">From the lab</p><h2 id="news-title">News</h2>
+<div class="news-list">$news</div>
+</div></section>
+<section class="section join" id="join" aria-labelledby="join-title"><div class="wrap">
+<p class="kicker">Get in touch</p><h2 id="join-title">Join &amp; Contact</h2><p class="section-intro">$s_join_text</p><a class="button" href="mailto:$s_email?subject=HAND%20Lab%20research%20inquiry">Email the lab</a>
+$opportunity
+$faq
+</div></section>
+</main>
+<footer class="footer"><div class="wrap"><span>$s_full_name</span><a href="$s_faculty_url">Tarleton Psychological Sciences</a></div></footer>
+</body></html>

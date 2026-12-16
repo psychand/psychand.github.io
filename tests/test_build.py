@@ -1,0 +1,74 @@
+"""Content-to-page smoke tests, without adding demo entries to the repository."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import build
+
+class SiteTest(unittest.TestCase):
+    def test_initial_site(self):
+        page = build.render()
+        for anchor in ("main", "home", "research", "publications", "people", "news", "join"):
+            self.assertIn(f'id="{anchor}"', page)
+        self.assertIn("HAND Lab", page)
+        self.assertIn("Han Hao, Ph.D.", page)
+        self.assertLess(page.index('id="research"'), page.index('id="people"'))
+        self.assertLess(page.index('id="people"'), page.index('id="publications"'))
+        self.assertLess(page.index('href="#people"'), page.index('href="#publications"'))
+        self.assertIn("College of Education", page)
+        self.assertIn("Selective attention", page)
+        self.assertIn("rotate(-45deg)", page)
+        self.assertIn("font-size:3rem", page)
+        self.assertIn(".hero .wrap > div > .kicker{font-size:1.2rem", page)
+        self.assertIn('mailto:handlab42@gmail.com', page)
+        self.assertIn('Email the lab', page)
+        self.assertNotIn('Dr. Hao', page)
+        self.assertNotIn('hhao@tarleton.edu', page)
+
+
+    def test_editor_changes_reach_site(self):
+        data = {
+            "publications": [{"title": "Test Paper", "authors": "Test Authors", "year": 2026, "venue": "Test Journal", "summary": "Example.", "link": "https://example.org/paper", "resource_url": "https://example.org/data"}],
+            "people": [{"name": "Test Member", "role": "RA", "group": "Graduate Students", "bio": "Example <tag>."}],
+            "projects": [{"title": "Test Project", "area": "Methods", "summary": "Example."}],
+            "news": [
+                {"title": "Older test", "date": "2026-01-01", "summary": "Example."},
+                {"title": "Latest test", "date": "2026-03-01", "summary": "Example."}
+            ]
+        }
+        with patch.object(build, "collection", side_effect=lambda name: data[name]):
+            page = build.render()
+        self.assertIn("Test Member", page)
+        self.assertIn("Test Paper", page)
+        self.assertIn('href="https://example.org/data"', page)
+        self.assertIn("<details><summary>", page)
+        self.assertNotIn("Current opportunity", page)
+        self.assertIn("Example &lt;tag&gt;.", page)
+        self.assertIn("Test Project", page)
+        self.assertLess(page.index("Latest test"), page.index("Older test"))
+        self.assertIn('datetime="2026-03-01"', page)
+
+    def test_opportunity_only_appears_when_set(self):
+        original_load = build.load
+        def edited_site(path):
+            item = original_load(path)
+            if path.name == "site.json":
+                item.update(opportunity="Sample opportunity", opportunity_url="https://example.org/info")
+            return item
+        with patch.object(build, "load", side_effect=edited_site):
+            page = build.render()
+        self.assertIn("Sample opportunity", page)
+        self.assertIn('href="https://example.org/info"', page)
+
+    def test_media_path_works_under_project_subpath(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "media").mkdir()
+            (path / "media" / "lab image.jpg").touch()
+            with patch.object(build, "BASE", path):
+                mark = build.portrait({"name": "Test Person", "photo": "/media/lab image.jpg"})
+            self.assertIn('src="media/lab%20image.jpg"', mark)
+
+    def test_link_requires_https(self):
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            build.public_url("file:///some-local-path")

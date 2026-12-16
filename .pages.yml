@@ -1,0 +1,104 @@
+media:
+  input: media
+  output: /media
+  categories: [image]
+  extensions: [png, jpg, jpeg, webp, gif, avif]
+content:
+  - name: site
+    label: Lab introduction and contact
+    type: file
+    path: content/site.json
+    fields:
+      - { name: name, label: Short lab name, type: string, required: true }
+      - { name: full_name, label: Full lab name, type: string, required: true }
+      - { name: affiliation, label: Affiliation, type: string, required: true }
+      - { name: headline, label: Homepage headline, type: string, required: true }
+      - { name: intro, label: Homepage introduction, type: text, required: true }
+      - { name: approach, label: Research introduction, type: text, required: true }
+      - { name: publications_intro, label: Publications introduction, type: text, required: true }
+      - { name: opportunity, label: Current opportunity (leave empty to hide), type: text }
+      - { name: opportunity_url, label: Opportunity link (optional HTTPS URL), type: string }
+      - { name: join_text, label: Join the lab text, type: text, required: true }
+      - { name: email, label: Public contact email, type: string, required: true }
+      - { name: faculty_url, label: University department link, type: string, required: true }
+  - name: people
+    label: People
+    type: collection
+    path: content/people
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    view: { primary: name, fields: [ name, group, role ] }
+    fields:
+      - { name: name, label: Display name, type: string, required: true }
+      - { name: role, label: Position or role, type: string, required: true }
+      - name: group
+        label: Team group
+        type: select
+        required: true
+        options:
+          values: [Director, Graduate Students, Undergraduate Researchers, Collaborators, Alumni]
+      - { name: bio, label: Short biography, type: text, required: true }
+      - { name: photo, label: Approved headshot (optional), type: image }
+      - { name: photo_alt, label: Headshot description (optional), type: string }
+      - { name: link, label: Profile URL (HTTPS), type: string }
+      - { name: link_label, label: Link text, type: string }
+  - name: projects
+    label: Research projects
+    type: collection
+    path: content/projects
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    view: { primary: title, fields: [ title, area, order ] }
+    fields:
+      - { name: title, label: Project title, type: string, required: true }
+      - { name: area, label: Research area, type: string, required: true }
+      - { name: order, label: Display order (lower comes first), type: number }
+      - { name: summary, label: Short public summary, type: text, required: true }
+      - { name: link, label: Related URL (HTTPS), type: string }
+      - { name: link_label, label: Link text, type: string }
+  - name: news
+    label: Lab news
+    type: collection
+    path: content/news
+    format: json
+    filename: "{year}-{month}-{day}-{primary}.json"
+    subfolders: false
+    view: { primary: title, fields: [ title, date ] }
+    fields:
+      - { name: title, label: News headline, type: string, required: true }
+      - name: date
+        label: Display date
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - { name: summary, label: Short public announcement, type: text, required: true }
+      - { name: link, label: Related URL (HTTPS), type: string }
+      - { name: link_label, label: Link text, type: string }
+
+  - name: publications
+    label: Publications and research materials
+    type: collection
+    path: content/publications
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    view: { primary: title, fields: [ title, year, venue ] }
+    fields:
+      - { name: title, label: Paper title, type: string, required: true }
+      - { name: authors, label: Authors (short display format), type: string, required: true }
+      - { name: year, label: Publication year, type: number, required: true }
+      - { name: venue, label: Journal or venue, type: string, required: true }
+      - { name: summary, label: Plain-language summary, type: text, required: true }
+      - { name: link, label: Paper link (HTTPS), type: string, required: true }
+      - { name: resource_url, label: Supporting material link (optional HTTPS URL), type: string }
+      - { name: resource_label, label: Supporting material link text, type: string }
+  - name: faq
+    label: Prospective student FAQ
+    type: file
+    path: content/faq.json
+    list: true
+    fields:
+      - { name: question, label: Question, type: string, required: true }
+      - { name: answer, label: Answer, type: text, required: true }
