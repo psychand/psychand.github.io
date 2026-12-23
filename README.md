@@ -190,6 +190,14 @@ If GitHub shows no differences between the branches, there is nothing to merge. 
 4. Fix the underlying problem on `editorial`. If a pull request is open, a new save normally triggers another check. Re-running a failed job without correcting a file tests the same old code again. Once a corrected version is merged, start a **new** publishing run on `main`.
 5. If the problem is in the deployment configuration or permissions rather than content, contact the owner. Do not repeatedly click Publish or change hosting settings at random.
 
+### GitHub will not let me save to main or merge
+
+- If Pages CMS or GitHub refuses to save directly to `main` (including a repository rule violation such as `GH013`), this is expected when branch protection is active. Switch to `editorial`, save there, and open a pull request to `main`. Do not give Pages CMS a bypass or edit the protected branch directly.
+- **Required check pending / Expected:** open the pull request's **Checks** tab. Confirm it targets `main`, wait for the latest build, and check [Actions](https://github.com/psychand/psychand.github.io/actions) if no run appears. A new commit or update to the pull request may trigger the required check. An administrator should verify that the rule requires the **build** check, not **deploy**, which is skipped before merging.
+- **Review required:** ask an eligible administrator to review the request if approvals are required. GitHub does not let authors approve their own pull requests. A sole administrator can use the recommended zero required approvals while still reviewing the changes and waiting for the build.
+- **Branch is out of date:** if strict up-to-date checks are enabled, use **Update branch** on a conflict-free pull request, then wait for the checks again. If conflicts appear, follow the next section.
+- If the request is still blocked after all checks pass, inspect the explanation in the merge box and the [repository rulesets](https://github.com/psychand/psychand.github.io/settings/rules). Do not turn off protections just to bypass a failed test. See [GitHub's ruleset reference](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
+
 ### GitHub reports a merge conflict
 
 This means the same part of a file may have been changed differently on both branches. Do not delete or reset the editorial branch. Ask the maintainer to compare both versions, combine the intended changes, and rerun the checks.
@@ -215,9 +223,27 @@ GitHub keeps a history of saved changes. Before publishing, correct the relevant
 
 See the official [Pages CMS collaborator guide](https://pagescms.org/docs/guides/collaborators/), [roles and permissions](https://pagescms.org/docs/guides/roles/), and the repository's [Settings](https://github.com/psychand/psychand.github.io/settings).
 
+### Protect the main branch (administrator only)
+
+A branch ruleset enforces the review process described in this handbook. It blocks direct commits to the approved branch without interfering with routine edits to `editorial`. This is particularly useful when Pages CMS collaborators can choose either branch. The repository is public, so GitHub's branch rulesets are available even on GitHub Free.
+
+To create or verify the recommended rule:
+
+1. Open [Settings → Rules → Rulesets](https://github.com/psychand/psychand.github.io/settings/rules). If a rule already targets `main`, review that rule instead of creating a duplicate.
+2. Choose **New ruleset → New branch ruleset**. Name it `Protect main` and set enforcement to **Active**.
+3. Under **Target branches**, include the default branch (`main`) only. Leave the bypass list empty; do not grant Pages CMS a bypass.
+4. Enable **Restrict deletions**, **Block force pushes**, **Require a pull request before merging**, and **Require status checks to pass**.
+5. For now, set the number of approvals to **0** if the lab director is the sole administrator. Require an independent approval when another eligible reviewer is available.
+6. Under **Add checks**, search for `build` and select the GitHub Actions check associated with **Preview check or publish lab site**. Do not require `deploy` before merging; it runs only during publication. Leave **Require branches to be up to date before merging** unchecked for the simpler editorial workflow.
+7. Leave **Restrict updates**, **Require linear history**, and other rules off unless needed. Create or save the ruleset, and verify that its target and active status are correct.
+
+Try saving an approved change on `editorial`, then check the pull request for the required build status. Only administrators with GitHub write access should merge and run the publishing workflow. Protecting the branch does not itself control who can click Run workflow, so student editors should use Pages CMS collaborator access, not GitHub write access.
+
+If a rule prevents a normal merge, consult [troubleshooting](#github-will-not-let-me-save-to-main-or-merge) above and [GitHub's ruleset setup guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository).
+
 ### Keep the branches in sync
 
-After an editorial-to-main merge, both may have identical content even if GitHub says one is a commit behind (the merge commit is recorded on main). If a maintainer makes a separate fix directly on `main`, bring that fix into `editorial` before further content editing. Use a pull request with **base `editorial` and compare `main`**, inspect the differences, and merge if safe. If GitHub indicates conflicts, reconcile them rather than replacing the editorial branch. Never discard active student edits to make the histories match.
+After an editorial-to-main merge, both may have identical content even if GitHub says one is a commit behind (the merge commit is recorded on main). If a maintainer merges a separate, approved fix into `main`, bring that fix into `editorial` before further content editing. Use a pull request with **base `editorial` and compare `main`**, inspect the differences, and merge if safe. If GitHub indicates conflicts, reconcile them rather than replacing the editorial branch. Never discard active student edits to make the histories match.
 
 For a temporary review branch created for a technical task, deletion after a successful merge is fine once its changes are incorporated. Keep both `main` and `editorial`.
 
