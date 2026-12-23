@@ -6,8 +6,6 @@ Our lab studies individual differences in human cognition, including attention a
 
 This handbook is for the lab director, website administrators, and student workers. Most updates require only a web browser; no coding, RStudio, or Git installation is needed.
 
-[![Edit with Pages CMS](https://pagescms.org/assets/edit-with-pages-cms.svg)](https://app.pagescms.org/github/psychand/psychand.github.io)
-
 ## Quick links
 
 - **[Live HAND Lab website](https://psychand.github.io/)**: what visitors see.
@@ -16,7 +14,6 @@ This handbook is for the lab director, website administrators, and student worke
 - [Editorial branch](https://github.com/psychand/psychand.github.io/tree/editorial) | [Main branch](https://github.com/psychand/psychand.github.io/tree/main)
 - **[Compare editorial with main](https://github.com/psychand/psychand.github.io/compare/main...editorial)** | [Pull requests](https://github.com/psychand/psychand.github.io/pulls): review and approve changes.
 - **[Build and publish workflow](https://github.com/psychand/psychand.github.io/actions/workflows/pages.yml)**: test or publish the website.
-- **[Lab email](mailto:handlab42@gmail.com)**: questions about content, access, or maintenance.
 
 ## Contents
 
@@ -45,15 +42,15 @@ Our normal workflow is:
 Saving is not the same as publishing. Merging is not the same as publishing either. The public site updates only when an administrator runs our publishing workflow on `main` and it succeeds.
 
 > [!IMPORTANT]
-> Both branches of this repository are public. Being on `editorial` keeps changes off the live website, not confidential. Do not upload private student information, participant data, internal documents, credentials, unpublished research materials without approval, or photos without permission.
+> Both branches of this repository are public. Being on `editorial` keeps changes off the live website, not confidential. Do NOT upload private information, participant data, internal documents, credentials, unpublished research materials without approval, or photos without permission.
 
 ### Who does what?
 
-- **Student editors:** prepare and proofread assigned content, save on `editorial`, and let the designated administrator know what changed.
+- **Student editors:** prepare and proofread content, save on `editorial`, and let the designated administrator know what changed.
 - **Administrators:** review content, approve changes, check the build, merge and publish, and manage access. Do not publish other people's pending drafts without their approval.
-- **Repository owner or technical maintainer:** also handles site settings, template or schema changes, permissions, and recovery.
+- **Repository owner (also technical maintainer):** handles site settings, template or schema changes, permissions, and recovery.
 
-These are our working roles. Actual technical permissions depend on GitHub and Pages CMS settings. See [access management](#6-website-administration-and-semester-maintenance).
+Actual technical permissions depend on GitHub and Pages CMS settings. See [access management](#6-website-administration-and-semester-maintenance).
 
 ## 2. Getting access
 
