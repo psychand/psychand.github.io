@@ -69,15 +69,15 @@ def render():
         d = dt.date.fromisoformat(n["date"])
         date_label = f"{d:%b} {d.day}, {d.year}"
         items.append(f'<article class="news-item"><time datetime="{d.isoformat()}">{date_label}</time><div><h3>{esc(n["title"])}</h3><p>{esc(n["summary"])}</p>{link(n)}</div></article>')
-    publications = []
-    for pub in sorted(collection("publications"), key=lambda p: (-int(p["year"]), p["title"].casefold())):
+    works = []
+    for pub in sorted(collection("works"), key=lambda p: (-int(p["year"]), p["title"].casefold())):
         resource = public_url(pub.get("resource_url"))
         resource_link = f'<a href="{resource}">{esc(pub.get("resource_label") or "Research materials")}</a>' if resource else ""
         paper_url = public_url(pub["link"])
         title = esc(pub["title"])
-        publications.append(
-            f'<article class="publication"><div><h3><a href="{paper_url}">{title}</a></h3>'
-            f'<p class="pub-meta">{esc(pub["authors"])} · {esc(pub["year"])} · <cite>{esc(pub["venue"])}</cite></p>'
+        works.append(
+            f'<article class="work"><div><h3><a href="{paper_url}">{title}</a></h3>'
+            f'<p class="work-meta">{esc(pub["authors"])} · {esc(pub["year"])} · <cite>{esc(pub["venue"])}</cite></p>'
             f'<p>{esc(pub["summary"])}</p>{resource_link}</div></article>'
         )
     faq_items = json.loads((BASE / "content" / "faq.json").read_text(encoding="utf-8"))
@@ -97,7 +97,7 @@ def render():
     data.update({
         "logo": "data:image/png;base64," + base64.b64encode((BASE / "hand-logo.png").read_bytes()).decode("ascii"),
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
-        "publications": "".join(publications) or '<p class="empty">No publications are listed yet.</p>',
+        "works": "".join(works) or '<p class="empty">No works are listed yet.</p>',
         "opportunity": opportunity,
         "faq": faq,
         "projects": cards or '<p>No projects are listed yet.</p>',
