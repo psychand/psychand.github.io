@@ -4,5 +4,12 @@
   "order": 1,
   "summary": "A task can produce consistent scores without isolating the ability it was designed to measure. We use simulations and psychometric models to examine how tasks draw on multiple processes and how those demands shape what scores tell us.",
   "link": "https://www.sciencedirect.com/science/article/pii/S0191886924003258",
-  "link_label": "Read the process overlap study"
+  "link_label": "Read the Process Overlap Simulation Study",
+  "featured": true,
+  "additional_links": [
+    {
+      "label": "Process Overlap Theory",
+      "url": "https://doi.org/10.1016/j.jarmac.2019.05.003"
+    }
+  ]
 }
