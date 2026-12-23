@@ -2,7 +2,7 @@
   "title": "What do cognitive tasks measure?",
   "area": "Psychometrics and measurement",
   "order": 1,
-  "summary": "A task can produce consistent scores without isolating the ability it was designed to measure. We use simulations and psychometric models to examine how tasks draw on multiple processes and how those demands shape what scores tell us.",
+  "summary": "A cognitive task can produce consistent scores without isolating the ability it was designed to measure. We use simulations and psychometric models to study how tasks draw on multiple cognitive processes, and how their combined demands shape the individual differences observed in task performance. A central goal is to develop better ways to design tasks and evaluate what their scores actually measure.",
   "link": "https://www.sciencedirect.com/science/article/pii/S0191886924003258",
   "link_label": "Read the Process Overlap Simulation Study",
   "featured": true,
@@ -11,5 +11,6 @@
       "label": "Process Overlap Theory",
       "url": "https://doi.org/10.1016/j.jarmac.2019.05.003"
     }
-  ]
+  ],
+  "brief_summary": "We use simulations and psychometric models to understand what cognitive tasks measure and how to design better measures of individual differences."
 }
