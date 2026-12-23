@@ -54,7 +54,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("Example &lt;tag&gt;.", page)
         self.assertIn("Test Project", page)
         self.assertLess(page.index("Latest test"), page.index("Older test"))
-        self.assertNotIn('datetime="2026-03-01"', page)
+        self.assertIn('datetime="2026-03-01"', page)
         self.assertIn('datetime="2026-03-01"', pages["news.html"])
 
     def test_featured_posts_and_archives(self):
