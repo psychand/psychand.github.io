@@ -3,6 +3,25 @@
   "area": "Individual differences",
   "order": 2,
   "summary": "What helps people maintain and use information while thinking? We study how performance across working memory tasks reflects shared abilities and demands specific to each task.",
-  "link": "https://doi.org/10.3758/s13415-025-01310-3",
-  "link_label": "Read the working memory study"
+  "link": "https://link.springer.com/article/10.3758/s13415-025-01310-3",
+  "link_label": "Read the working memory CFA study",
+  "featured": true,
+  "additional_links": [
+    {
+      "label": "Read Garvey et al. (2026)",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/241831/"
+    },
+    {
+      "label": "Read Navarro et al. (2024)",
+      "url": "https://link.springer.com/article/10.3758/s13428-023-02115-3"
+    }
+  ],
+  "photos": [
+    {
+      "image": "/media/Projects/CABN_WMLVM_Fig7.jpg",
+      "alt": "The structural regression model of the four factors of WM measures predicting WASI Verbal and Matrix T scores ",
+      "caption": "Hao et al. (2025) Figure 7",
+      "featured": true
+    }
+  ]
 }
