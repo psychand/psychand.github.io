@@ -44,15 +44,18 @@ class SiteTest(unittest.TestCase):
             ]
         }
         with patch.object(build, "collection", side_effect=lambda name: data[name]):
-            page = build.render()
+            pages = build.render_pages()
+        page = pages["index.html"]
         self.assertIn("Test Member", page)
         self.assertIn("Test Paper", page)
-        self.assertIn('href="https://example.org/data"', page)
+        self.assertNotIn('href="https://example.org/data"', page)
+        self.assertIn('href="https://example.org/data"', pages[build.detail_name("works", data["works"][0])])
         self.assertIn("<details><summary>", page)
         self.assertIn("Example &lt;tag&gt;.", page)
         self.assertIn("Test Project", page)
         self.assertLess(page.index("Latest test"), page.index("Older test"))
-        self.assertIn('datetime="2026-03-01"', page)
+        self.assertNotIn('datetime="2026-03-01"', page)
+        self.assertIn('datetime="2026-03-01"', pages["news.html"])
 
     def test_featured_posts_and_archives(self):
         projects = [
@@ -112,8 +115,18 @@ class SiteTest(unittest.TestCase):
                 self.assertIn("Extra &lt;link&gt;", detail)
                 self.assertIn("media/chosen%20photo.png", card)
                 self.assertNotIn("first.jpg", card)
-                self.assertLess(card.index("Post text"), card.index("Main link"))
-                self.assertLess(card.index("Main link"), card.index("chosen%20photo.png"))
+                self.assertNotIn("Main link", card)
+                self.assertIn("Main link", detail)
+                self.assertLess(card.index("Post text"), card.index("View details"))
+                self.assertLess(card.index("View details"), card.index("chosen%20photo.png"))
+                self.assertNotIn("Caption &amp; detail", card)
+                self.assertIn("fit-contain", card)
+                news = dict(entry, date="2026-03-01")
+                work = dict(entry, authors="Authors", year=2026, venue="Venue")
+                self.assertNotIn("<img", build.post_card("news", news))
+                self.assertNotIn("<img", build.post_card("works", work))
+                cropped = dict(entry, photos=[dict(entry["photos"][1], thumbnail_fit="cover")])
+                self.assertIn("fit-cover", build.post_card("projects", cropped))
                 self.assertIn("Chosen &lt;photo&gt;", detail)
                 self.assertIn("Caption &amp; detail", detail)
                 self.assertEqual(detail.count('class="post-photo slide"'), 3)
@@ -125,6 +138,40 @@ class SiteTest(unittest.TestCase):
                 self.assertIn("first.jpg", build.images(dict(entry, photos=[dict(p, featured=False) for p in entry["photos"]])))
                 with self.assertRaisesRegex(ValueError, "media folder"):
                     build.media_src("/media/../first.jpg")
+
+    def test_compact_homepage_keeps_full_details(self):
+        news = {"title": "News headline", "date": "2026-03-01",
+                "brief_summary": "Short announcement.", "summary": "Complete **announcement** stays here.",
+                "link": "https://example.org/news", "photos": []}
+        project = {"title": "Project heading", "area": "Methods", "summary": "Full project discussion.",
+                   "brief_summary": "Short project description.", "link": "https://example.org/project"}
+        work = {"title": "Work heading", "authors": "Example Author", "year": 2026,
+                "venue": "Example Journal", "summary": "Full work discussion.",
+                "link": "https://example.org/work", "resource_url": "https://example.org/resource"}
+        data = {"projects": [project], "works": [work], "news": [news], "people": []}
+        with patch.object(build, "collection", side_effect=lambda name: data[name]):
+            pages = build.render_pages()
+        home = pages["index.html"]
+        self.assertIn("Short announcement.", home)
+        self.assertIn("Short project description.", home)
+        for hidden in ("Complete <strong>announcement</strong>", "Full project discussion",
+                       "Full work discussion", "Example Author", "Example Journal",
+                       "https://example.org/news", "https://example.org/project",
+                       "https://example.org/resource"):
+            self.assertNotIn(hidden, home)
+        self.assertIn("https://example.org/work", home)
+        n = pages[build.detail_name("news", news)]
+        self.assertIn("Complete <strong>announcement</strong>", n)
+        self.assertIn("https://example.org/news", n)
+        p = pages[build.detail_name("projects", project)]
+        self.assertIn("Full project discussion", p)
+        self.assertIn("https://example.org/project", p)
+        w = pages[build.detail_name("works", work)]
+        self.assertIn("Full work discussion", w)
+        self.assertIn("Example Author", w)
+        self.assertIn("https://example.org/resource", w)
+        self.assertLessEqual(len(build.brief_summary({"summary": "long text " * 100})), 205)
+        self.assertEqual(build.brief_summary({"summary": "Short **bold** text"}), "Short bold text")
 
     def test_empty_opportunity_is_hidden(self):
         original_load = build.load
