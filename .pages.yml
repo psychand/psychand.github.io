@@ -50,7 +50,7 @@ content:
     format: json
     filename: "{primary}.json"
     subfolders: false
-    view: { primary: title, fields: [ title, area, order ] }
+    view: { primary: title, fields: [ title, area, order, featured ] }
     fields:
       - { name: title, label: Project title, type: string, required: true }
       - { name: area, label: Research area, type: string, required: true }
@@ -58,6 +58,27 @@ content:
       - { name: summary, label: Short public summary, type: text, required: true }
       - { name: link, label: Related URL (HTTPS), type: string }
       - { name: link_label, label: Link text, type: string }
+      - name: featured
+        label: Feature on homepage
+        description: Select up to three entries in this section. If none are selected, the first three in display order appear automatically.
+        type: boolean
+      - name: additional_links
+        label: Additional supporting links (optional; detail page only)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Link text, type: string, required: true }
+          - { name: url, label: Complete HTTPS URL, type: string, required: true }
+      - name: photos
+        label: Photos (optional)
+        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Photo, type: image, required: true }
+          - { name: alt, label: Image description (alt text), type: string, required: true }
+          - { name: caption, label: Caption (optional), type: string }
+          - { name: featured, label: Use as featured photo, type: boolean }
   - name: news
     label: Lab news
     type: collection
@@ -76,6 +97,16 @@ content:
       - { name: summary, label: Short public announcement, type: text, required: true }
       - { name: link, label: Related URL (HTTPS), type: string }
       - { name: link_label, label: Link text, type: string }
+      - name: photos
+        label: Photos (optional)
+        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Photo, type: image, required: true }
+          - { name: alt, label: Image description (alt text), type: string, required: true }
+          - { name: caption, label: Caption (optional), type: string }
+          - { name: featured, label: Use as featured photo, type: boolean }
 
   - name: works
     label: Works
@@ -84,7 +115,7 @@ content:
     format: json
     filename: "{primary}.json"
     subfolders: false
-    view: { primary: title, fields: [ title, year, venue ] }
+    view: { primary: title, fields: [ title, year, venue, featured ] }
     fields:
       - { name: title, label: Work title, type: string, required: true }
       - { name: authors, label: Authors (short display format), type: string, required: true }
@@ -94,6 +125,27 @@ content:
       - { name: link, label: Work link (HTTPS), type: string, required: true }
       - { name: resource_url, label: Supporting material link (optional HTTPS URL), type: string }
       - { name: resource_label, label: Supporting material link text, type: string }
+      - name: featured
+        label: Feature on homepage
+        description: Select up to three entries in this section. If none are selected, the first three in display order appear automatically.
+        type: boolean
+      - name: additional_links
+        label: Additional supporting links (optional; detail page only)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Link text, type: string, required: true }
+          - { name: url, label: Complete HTTPS URL, type: string, required: true }
+      - name: photos
+        label: Photos (optional)
+        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Photo, type: image, required: true }
+          - { name: alt, label: Image description (alt text), type: string, required: true }
+          - { name: caption, label: Caption (optional), type: string }
+          - { name: featured, label: Use as featured photo, type: boolean }
   - name: faq
     label: Prospective student FAQ
     type: file

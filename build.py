@@ -3,6 +3,7 @@ import argparse
 import base64
 import datetime as dt
 import html
+import hashlib
 import json
 import re
 import shutil
@@ -24,7 +25,7 @@ def load(path):
     return value
 
 def collection(name):
-    return [load(p) for p in sorted((BASE / "content" / name).glob("*.json"))]
+    return [dict(load(p), _stem=p.stem) for p in sorted((BASE / "content" / name).glob("*.json"))]
 
 def public_url(value):
     if not value:
@@ -39,23 +40,147 @@ def link(entry, fallback="Read more"):
     url = public_url(entry.get("link"))
     return f'<a href="{url}">{esc(entry.get("link_label") or fallback)}</a>' if url else ""
 
+def media_src(value):
+    path = unquote(str(value)).lstrip("/")
+    parts = path.split("/")
+    if len(parts) != 2 or parts[0] != "media" or parts[1] in (".", "..") or Path(path).suffix.lower() not in IMAGE_TYPES:
+        raise ValueError("Upload photos to the media folder as JPG, PNG, WebP, GIF, or AVIF.")
+    image = BASE / path
+    if not image.is_file() or image.is_symlink() or not image.resolve().is_relative_to(BASE / "media"):
+        raise ValueError(f"Photo not found in media folder: {path}")
+    return quote(path, safe="/")
+
+
 def portrait(p):
     if p.get("photo"):
-        path = unquote(str(p["photo"])).lstrip("/")
-        parts = path.split("/")
-        if len(parts) != 2 or parts[0] != "media" or parts[1] in (".", "..") or Path(path).suffix.lower() not in IMAGE_TYPES:
-            raise ValueError("Upload photos to the media folder as JPG, PNG, WebP, GIF, or AVIF.")
-        image = BASE / path
-        if not image.is_file() or not image.resolve().is_relative_to(BASE / "media"):
-            raise ValueError(f"Photo not found in media folder: {path}")
-        return f'<img class="portrait" src="{quote(path, safe="/")}" alt="{esc(p.get("photo_alt") or "")}" loading="lazy">'
+        return f'<img class="portrait" src="{media_src(p["photo"])}" alt="{esc(p.get("photo_alt") or "")}" loading="lazy">'
     initials = "".join(w[0].upper() for w in str(p["name"]).split()[:2] if w)
     return f'<span class="portrait initials" aria-hidden="true">{esc(initials)}</span>'
 
-def render():
+
+ARCHIVES = {
+    "projects": ("research.html", "Research projects", "cards"),
+    "works": ("works.html", "All works", "works-list"),
+    "news": ("news.html", "Lab news", "news-list"),
+}
+
+
+def detail_name(kind, entry):
+    # Derive a stable URL from the content filename, not the editable title.
+    stem = entry.get("_stem", entry["title"])
+    slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")[:80] or "post"
+    digest = hashlib.sha256(stem.encode()).hexdigest()[:10]
+    return f"{kind}-{slug}-{digest}.html"
+
+
+def featured(entries):
+    """Checked posts take precedence; preserve the first three if none are selected."""
+    selected = [entry for entry in entries if entry.get("featured") is True]
+    return (selected or entries)[:3]
+
+
+def photos(entry):
+    valid = []
+    for photo in entry.get("photos") or []:
+        if not photo.get("image"):
+            continue
+        src = media_src(photo["image"])
+        alt = esc(photo.get("alt") or entry["title"])
+        caption = esc(photo.get("caption") or "")
+        valid.append((photo.get("featured") is True, src, alt, caption))
+    # The first marked photo wins if several are marked. Otherwise use the first.
+    for i, photo in enumerate(valid):
+        if photo[0]:
+            valid.insert(0, valid.pop(i))
+            break
+    return valid
+
+
+def photo_figure(photo, class_name=""):
+    _, src, alt, caption = photo
+    label = f'<figcaption>{caption}</figcaption>' if caption else ""
+    return f'<figure class="post-photo {class_name}"><img src="{src}" alt="{alt}" loading="lazy">{label}</figure>'
+
+
+def images(entry, full=False):
+    gallery = photos(entry)
+    if not gallery:
+        return ""
+    if not full or len(gallery) == 1:
+        return photo_figure(gallery[0], "featured-photo" if not full else "")
+    # All images remain visible if scripts are unavailable; enhancement adds manual slides.
+    slides = "".join(photo_figure(photo, "slide") for photo in gallery)
+    return (
+        '<div class="photo-gallery" aria-label="Photo gallery">'
+        f'{slides}<div class="slide-controls" hidden>'
+        '<button type="button" data-prev aria-label="Previous photo">← Previous</button>'
+        '<span class="slide-count" aria-live="polite"></span>'
+        '<button type="button" data-next aria-label="Next photo">Next →</button></div></div>'
+    )
+
+
+def supporting_links(entry):
+    links = []
+    for item in entry.get("additional_links") or []:
+        url = public_url(item.get("url"))
+        if url:
+            label = esc(item.get("label") or "Supporting resource")
+            links.append(f'<a href="{url}">{label}</a>')
+    return links
+
+
+def post_links(kind, entry, full=False):
+    links = []
+    if kind == "works":
+        url = public_url(entry["link"])
+        if url:
+            links.append(f'<a href="{url}">Open work</a>')
+        url = public_url(entry.get("resource_url"))
+        if url:
+            links.append(f'<a href="{url}">{esc(entry.get("resource_label") or "Research materials")}</a>')
+    else:
+        primary = link(entry)
+        if primary:
+            links.append(primary)
+    if full:
+        links.extend(supporting_links(entry))
+    else:
+        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}">View details</a>')
+    return f'<div class="post-links">{"".join(links)}</div>' if links else ""
+
+
+def post_meta(kind, entry):
+    if kind == "projects":
+        return f'<p class="kicker">{esc(entry["area"])}</p>'
+    if kind == "works":
+        return f'<p class="work-meta">{esc(entry["authors"])} · {esc(entry["year"])} · <cite>{esc(entry["venue"])}</cite></p>'
+    d = dt.date.fromisoformat(entry["date"])
+    return f'<time datetime="{d.isoformat()}">{d:%b} {d.day}, {d.year}</time>'
+
+
+def post_card(kind, entry):
+    url = detail_name(kind, entry)
+    title = f'<h3><a href="{url}">{esc(entry["title"])}</a></h3>'
+    meta = post_meta(kind, entry)
+    body = f'{title}<p>{esc(entry["summary"])}</p>{post_links(kind, entry)}{images(entry)}'
+    if kind == "projects":
+        return f'<article class="card">{meta}{body}</article>'
+    if kind == "news":
+        return f'<article class="news-item">{meta}<div>{body}</div></article>'
+    return f'<article class="work"><div>{title}{meta}<p>{esc(entry["summary"])}</p>{post_links(kind, entry)}{images(entry)}</div></article>'
+
+
+def post_list(kind, entries):
+    empty = {"projects": "No projects are listed yet.", "works": "No works are listed yet.", "news": "No lab updates have been posted yet."}
+    return "".join(post_card(kind, item) for item in entries) or f'<p class="empty">{empty[kind]}</p>'
+
+
+def render_pages():
     site = load(BASE / "content" / "site.json")
     projects = sorted(collection("projects"), key=lambda x: (x.get("order") if x.get("order") is not None else 99, x["title"].casefold()))
-    cards = "".join(f'<article class="card"><p class="kicker">{esc(p["area"])}</p><h3>{esc(p["title"])}</h3><p>{esc(p["summary"])}</p>{link(p)}</article>' for p in projects)
+    posts = sorted(collection("news"), key=lambda p: (dt.date.fromisoformat(p["date"]), p["title"]), reverse=True)
+    works = sorted(collection("works"), key=lambda p: (-int(p["year"]), p["title"].casefold()))
+    collections = {"projects": projects, "news": posts, "works": works}
     grouped = {g: [] for g in GROUPS}
     for p in sorted(collection("people"), key=lambda x: x["name"].casefold()):
         group = p["group"]
@@ -63,23 +188,6 @@ def render():
             raise ValueError(f"Unknown group: {group}")
         grouped[group].append(f'<article class="person">{portrait(p)}<div><h4 class="person-name">{esc(p["name"])}</h4><p class="role">{esc(p["role"])}</p><p>{esc(p["bio"])}</p>{link(p, "Profile")}</div></article>')
     people = "".join(f'<div class="group"><h3 class="group-title">{esc(g)}</h3><div class="person-grid">{"".join(xs)}</div></div>' for g, xs in grouped.items() if xs)
-    posts = sorted(collection("news"), key=lambda p: (dt.date.fromisoformat(p["date"]), p["title"]), reverse=True)
-    items = []
-    for n in posts:
-        d = dt.date.fromisoformat(n["date"])
-        date_label = f"{d:%b} {d.day}, {d.year}"
-        items.append(f'<article class="news-item"><time datetime="{d.isoformat()}">{date_label}</time><div><h3>{esc(n["title"])}</h3><p>{esc(n["summary"])}</p>{link(n)}</div></article>')
-    works = []
-    for pub in sorted(collection("works"), key=lambda p: (-int(p["year"]), p["title"].casefold())):
-        resource = public_url(pub.get("resource_url"))
-        resource_link = f'<a href="{resource}">{esc(pub.get("resource_label") or "Research materials")}</a>' if resource else ""
-        paper_url = public_url(pub["link"])
-        title = esc(pub["title"])
-        works.append(
-            f'<article class="work"><div><h3><a href="{paper_url}">{title}</a></h3>'
-            f'<p class="work-meta">{esc(pub["authors"])} · {esc(pub["year"])} · <cite>{esc(pub["venue"])}</cite></p>'
-            f'<p>{esc(pub["summary"])}</p>{resource_link}</div></article>'
-        )
     faq_items = json.loads((BASE / "content" / "faq.json").read_text(encoding="utf-8"))
     entries = "".join(f'<details><summary>{esc(item["question"])}</summary><p>{esc(item["answer"])}</p></details>'
                       for item in faq_items if item.get("question") and item.get("answer"))
@@ -97,22 +205,75 @@ def render():
     data.update({
         "logo": "data:image/png;base64," + base64.b64encode((BASE / "hand-logo.png").read_bytes()).decode("ascii"),
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
-        "works": "".join(works) or '<p class="empty">No works are listed yet.</p>',
+        "works": post_list("works", featured(works)),
         "opportunity": opportunity,
         "faq": faq,
-        "projects": cards or '<p>No projects are listed yet.</p>',
+        "projects": post_list("projects", featured(projects)),
         "people": people or '<p>No lab profiles are listed yet.</p>',
-        "news": "".join(items) or '<p class="empty">No lab updates have been posted yet.</p>'
+        "news": post_list("news", posts[:3])
     })
-    return Template((BASE / "page.html").read_text(encoding="utf-8")).substitute(data)
+    template = (BASE / "page.html").read_text(encoding="utf-8")
+    pages = {"index.html": Template(template).substitute(data)}
+    # Reuse the site's header/footer and styles on each archive and detail page.
+    head, rest = template.split('<main id="main" tabindex="-1">', 1)
+    _, foot = rest.split("</main>", 1)
+    # Main navigation links return to the matching homepage section.
+    head = re.sub(r'href="#(home|research|people|works|news|join)"', r'href="index.html#\1"', head)
+    head = head.replace("$s_name | $s_full_name", "$page_title | $s_name")
+    script = """<script>
+document.querySelectorAll('.photo-gallery').forEach(gallery => {
+  const slides = [...gallery.querySelectorAll('.slide')];
+  const controls = gallery.querySelector('.slide-controls');
+  let current = 0;
+  const show = index => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    gallery.querySelector('.slide-count').textContent = (current + 1) + ' / ' + slides.length;
+  };
+  gallery.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
+  gallery.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
+  show(0);
+  controls.hidden = false;
+});
+</script>"""
+
+    def subpage(title, body):
+        shell = head + '<main id="main" tabindex="-1">' + body + "</main>" + foot
+        return Template(shell).substitute(dict(data, page_title=esc(title)))
+
+    for kind, entries in collections.items():
+        archive, label, grid = ARCHIVES[kind]
+        home_anchor = "research" if kind == "projects" else kind
+        back_home = f'<a href="index.html#{home_anchor}">← Back to homepage</a>'
+        body = (
+            f'<section class="section archive"><div class="wrap"><p class="back-link">{back_home}</p>'
+            f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries)}</div></div></section>'
+        )
+        pages[archive] = subpage(label, body)
+        for entry in entries:
+            back = f'<a href="{archive}">← {label}</a>'
+            body = (
+                f'<section class="section"><div class="wrap post-detail"><p class="back-link">{back}</p>'
+                f'<h1>{esc(entry["title"])}</h1>{post_meta(kind, entry)}'
+                f'<p class="post-summary">{esc(entry["summary"])}</p>{post_links(kind, entry, full=True)}'
+                f'{images(entry, full=True)}</div></section>'
+            )
+            markup = subpage(entry["title"], body)
+            pages[detail_name(kind, entry)] = markup.replace("</body>", script + "</body>")
+    return pages
+
+
+def render():
+    return render_pages()["index.html"]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BASE / "dist", help="Output directory (default: dist)")
     output = parser.parse_args().output
-    page = render()
+    pages = render_pages()
     output.mkdir(parents=True, exist_ok=True)
-    (output / "index.html").write_text(page, encoding="utf-8")
+    for filename, page in pages.items():
+        (output / filename).write_text(page, encoding="utf-8")
     for source in (BASE / "media").iterdir():
         if source.is_file() and not source.is_symlink() and source.suffix.lower() in IMAGE_TYPES:
             (output / "media").mkdir(exist_ok=True)
