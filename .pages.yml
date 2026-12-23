@@ -15,7 +15,7 @@ content:
       - { name: headline, label: Homepage headline, type: string, required: true }
       - { name: intro, label: Homepage introduction, type: text, required: true }
       - { name: approach, label: Research introduction, type: text, required: true }
-      - { name: publications_intro, label: Publications introduction, type: text, required: true }
+      - { name: works, label: Works, type: text, required: true }
       - { name: opportunity, label: Current opportunity (leave empty to hide), type: text }
       - { name: opportunity_url, label: Opportunity link (optional HTTPS URL), type: string }
       - { name: join_text, label: Join the lab text, type: text, required: true }
