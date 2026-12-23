@@ -2,8 +2,9 @@
   "title": "Measuring perspective taking",
   "area": "Theory of mind",
   "order": 3,
-  "summary": "When a task asks people to take someone else’s perspective, how much does performance reflect perspective-taking itself? How much of the measured performance can we attribute to individual differences in Theory of Mind?",
+  "summary": "Theory of Mind involves understanding other people’s perspectives, beliefs, and intentions. When a task asks someone to take another person’s perspective, performance can depend on both perspective taking and other cognitive demands. We investigate how task design and scoring affect our ability to distinguish these influences and measure individual differences in Theory of Mind.",
   "link": "https://hanhao23.github.io/talk/tometricstalk/",
   "link_label": "SWPA 2025 Talk",
-  "featured": true
+  "featured": true,
+  "brief_summary": "We investigate how cognitive tasks measure the ability to understand others’ perspectives and how people differ in that ability."
 }
