@@ -158,6 +158,26 @@ class SiteTest(unittest.TestCase):
                 mark = build.portrait({"name": "Test Person", "photo": "/media/lab image.jpg"})
             self.assertIn('src="media/lab%20image.jpg"', mark)
 
+    def test_nested_media_paths_and_build_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            nested = base / "media" / "Profiles and News" / "Conference"
+            nested.mkdir(parents=True)
+            image = nested / "Photo 1.jpg"
+            image.write_bytes(b"fixture")
+            (nested / ".gitkeep").touch()
+            with patch.object(build, "BASE", base):
+                self.assertEqual(build.media_src("/media/Profiles and News/Conference/Photo 1.jpg"),
+                                 "media/Profiles%20and%20News/Conference/Photo%201.jpg")
+                self.assertEqual(build.media_src("/media/Profiles%20and%20News/Conference/Photo%201.jpg"),
+                                 "media/Profiles%20and%20News/Conference/Photo%201.jpg")
+                with self.assertRaisesRegex(ValueError, "media folder"):
+                    build.media_src("/media/Profiles and News/../Conference/Photo 1.jpg")
+                output = base / "dist"
+                build.copy_media(output)
+                self.assertEqual((output / image.relative_to(base)).read_bytes(), b"fixture")
+                self.assertFalse((output / nested.relative_to(base) / ".gitkeep").exists())
+
     def test_link_requires_https(self):
         with self.assertRaisesRegex(ValueError, "HTTPS"):
             build.public_url("file:///some-local-path")
