@@ -102,7 +102,7 @@ After a member leaves, change their **Team group** to **Alumni** if they agree t
 
 1. Use an approved, preferably square, reasonably sized image. The website accepts PNG, JPG/JPEG, WebP, GIF, and AVIF.
 2. In a person's form, select the image field and choose an existing image or upload a new one. You can also use the CMS **Media** section first.
-3. Keep images directly in the media library's top-level folder; do not create subfolders or type a local path from your computer. Use descriptive filenames, e.g., `first-last.jpg`.
+3. Organize images in the media library using folders if helpful (e.g., Profiles and News or Projects). Select images through the CMS rather than typing a local path from your computer. Use descriptive filenames, e.g., `first-last.jpg`.
 4. Select the correct image in the person's form, add a description, and save. Check the association again before asking for review.
 
 Do not rename or delete media that is still used. If replacing a picture, save the new file under a distinct name, update the profile, and verify the result before removing an unused old file.
@@ -202,7 +202,7 @@ If GitHub shows no differences between the branches, there is nothing to merge. 
 2. Common content mistakes:
    - Required fields are incomplete, or links lack a valid `https://` address.
    - A news date is invalid, a work's year is not a number, or a profile has a group outside the permitted list.
-   - An image was deleted, renamed, placed in a subfolder, or saved under an unsupported format.
+   - An image was deleted, moved or renamed without updating the entry that uses it, or saved under an unsupported format. Media subfolders are supported; reselect moved images in their entries.
 3. If a content field was renamed or removed in CMS configuration, the website may still expect its original internal name. An error such as `KeyError: 's_...'` often points to that mismatch. Ask the technical maintainer to update the CMS schema, data, build and tests consistently. Do not disable the tests to get a green check.
 4. Fix the underlying problem on `editorial`. If a pull request is open, a new save normally triggers another check. Re-running a failed job without correcting a file tests the same old code again. Once a corrected version is merged, start a **new** publishing run on `main`.
 5. If the problem is in the deployment configuration or permissions rather than content, contact the owner. Do not repeatedly click Publish or change hosting settings at random.

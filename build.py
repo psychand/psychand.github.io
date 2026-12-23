@@ -43,10 +43,10 @@ def link(entry, fallback="Read more"):
 def media_src(value):
     path = unquote(str(value)).lstrip("/")
     parts = path.split("/")
-    if len(parts) != 2 or parts[0] != "media" or parts[1] in (".", "..") or Path(path).suffix.lower() not in IMAGE_TYPES:
+    if len(parts) < 2 or parts[0] != "media" or any(part in ("", ".", "..") for part in parts) or Path(path).suffix.lower() not in IMAGE_TYPES:
         raise ValueError("Upload photos to the media folder as JPG, PNG, WebP, GIF, or AVIF.")
     image = BASE / path
-    if not image.is_file() or image.is_symlink() or not image.resolve().is_relative_to(BASE / "media"):
+    if not image.is_file() or not image.resolve().is_relative_to(BASE / "media") or any((BASE.joinpath(*parts[:i])).is_symlink() for i in range(1, len(parts) + 1)):
         raise ValueError(f"Photo not found in media folder: {path}")
     return quote(path, safe="/")
 
@@ -266,6 +266,20 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
 def render():
     return render_pages()["index.html"]
 
+def copy_media(output):
+    # Preserve the CMS's media folder hierarchy in the published site.
+    media = BASE / "media"
+    for source in media.rglob("*"):
+        if source.is_file() and source.suffix.lower() in IMAGE_TYPES:
+            relative = source.relative_to(BASE)
+            if any(BASE.joinpath(*relative.parts[:i]).is_symlink()
+                   for i in range(1, len(relative.parts) + 1)):
+                continue
+            destination = output / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BASE / "dist", help="Output directory (default: dist)")
@@ -274,10 +288,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     for filename, page in pages.items():
         (output / filename).write_text(page, encoding="utf-8")
-    for source in (BASE / "media").iterdir():
-        if source.is_file() and not source.is_symlink() and source.suffix.lower() in IMAGE_TYPES:
-            (output / "media").mkdir(exist_ok=True)
-            shutil.copy2(source, output / "media" / source.name)
+    copy_media(output)
     print(f"Built {output / 'index.html'}")
 
 if __name__ == "__main__":
