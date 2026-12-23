@@ -77,8 +77,8 @@ content:
       - { name: link, label: Related URL (HTTPS), type: string }
       - { name: link_label, label: Link text, type: string }
 
-  - name: publications
-    label: Publications and research materials
+  - name: works
+    label: Selected publications and works
     type: collection
     path: content/publications
     format: json
