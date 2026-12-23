@@ -190,7 +190,7 @@ def post_card(kind, entry, archive=False):
         body = f'{title}<p class="teaser">{esc(brief_summary(entry))}</p>{post_links(kind, entry)}'
         return f'<article class="card">{meta}<div class="card-copy">{body}</div>{images(entry, detail_url=url)}</article>'
     if kind == "news":
-        meta = post_meta(kind, entry) if archive else ""
+        meta = post_meta(kind, entry)
         return f'<article class="news-item">{meta}<div>{title}<p class="teaser">{esc(brief_summary(entry))}</p></div></article>'
     return f'<article class="work"><div>{title}{post_links(kind, entry)}</div></article>'
 
