@@ -48,3 +48,66 @@
 .slide-controls button:hover{background:var(--wash)}
 .slide-count{font-size:.9rem;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
+
+/* Compact homepage views. Sections use a screen-sized minimum on desktop,
+   but can grow naturally when content or browser zoom needs extra room. */
+#main > .hero .wrap{padding-block:clamp(2.25rem,5vw,4.6rem)}
+#main > section[id] .wrap{min-width:0}
+#main > section[id].section{padding-block:clamp(2.25rem,5vh,3.9rem)}
+#main > section[id] .section-intro{margin:.75rem 0 1.1rem;max-width:58rem}
+#main > section[id] .kicker{margin-bottom:.55rem}
+#research .cards{margin:1.2rem 0 0;align-items:stretch;gap:clamp(.75rem,1.5vw,1.2rem)}
+.card{padding:clamp(.95rem,1.6vw,1.25rem);overflow-wrap:anywhere}
+.card-copy{width:100%;flex:1}
+.card h3{font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.28}
+.card .teaser,.news-item .teaser{font-size:clamp(.92rem,1.15vw,1rem);line-height:1.55;margin:.55rem 0 .65rem}
+.card .featured-photo{margin:1rem 0 0;max-width:none}
+.card .featured-photo a{display:block;margin:0}
+.card .featured-photo img{aspect-ratio:16 / 10;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--wash)}
+.card .featured-photo.fit-cover img{object-fit:cover}
+#works .works-list,#news .news-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;border:0;gap:1rem;margin-top:1.2rem}
+#works .work,#news .news-item{display:flex;flex-direction:column;min-width:0;padding:1.1rem;background:#fff;border:1px solid var(--line);border-radius:.7rem;overflow-wrap:anywhere}
+#works .work>div,#news .news-item>div{display:flex;flex-direction:column;flex:1}
+#works .work .post-links{margin-top:auto;padding-top:.8rem}
+#works .work h3,#news .news-item h3{font-size:clamp(1.03rem,1.5vw,1.22rem);line-height:1.35}
+#news .news-item h3 a{color:var(--plum)}
+#news .news-item h3 a:hover,.details-link:hover{text-decoration-thickness:2px}
+#research .view-all,#works .view-all,#news .view-all{margin:1rem 0 0}
+.archive .news-item{display:grid;grid-template-columns:7rem minmax(0,1fr)}
+.post-detail .post-photo,.post-detail .photo-gallery{max-width:100%;width:100%}
+.post-detail .post-photo img{aspect-ratio:16 / 10;object-fit:contain;object-position:center;width:100%;height:auto;max-height:none}
+.post-detail .post-summary{overflow-wrap:anywhere}
+@media(min-width:58.01rem) and (min-height:38rem){
+  #main > section[id].section{min-height:min(100svh,43rem);display:flex;align-items:center}
+  #main > .hero{min-height:calc(100svh - 7.5rem);display:flex;align-items:center}
+  #main > section[id].section > .wrap{align-self:center}
+  #main > section[id].section h2{font-size:clamp(2.35rem,4vw,3.5rem)}
+  #research .card .featured-photo{max-width:100%}
+  #people .person-grid:has(> .person:only-child){grid-template-columns:minmax(0,42rem)}
+  #people .person{grid-template-columns:5.5rem minmax(0,1fr)}
+  #people .portrait{width:5.5rem;height:5.5rem}
+  #join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 2rem;align-items:start}
+  #join .wrap>.kicker,#join .wrap>h2,#join .wrap>.section-intro,#join .wrap>.button{grid-column:1/-1}
+  #join .opportunity,#join .faq{margin-top:.8rem;max-width:none}
+}
+@media(min-width:58.01rem) and (max-height:45rem){
+  #main > section[id].section{padding-block:1.6rem}
+  #main > section[id].section h2{font-size:clamp(2.2rem,3.3vw,3rem)}
+  #main > .hero .wrap{padding-block:1.8rem}
+  #main > .hero h1{font-size:clamp(2.8rem,5vw,4.65rem)}
+  #main > .hero .attention-cover svg{max-height:21rem}
+}
+@media(max-width:53rem){
+  #works .works-list,#news .news-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:39rem){
+  #works .works-list,#news .news-list{grid-template-columns:1fr;gap:.7rem}
+  #research .cards{gap:.8rem}
+  #main > section[id].section{padding-block:2.25rem}
+  #main > section[id] .section-intro{font-size:1rem}
+  .archive .news-item{grid-template-columns:1fr}
+  .card .featured-photo{margin-top:.75rem}
+  .post-detail .post-photo img{aspect-ratio:16 / 10}
+  .brand{font-size:clamp(1.95rem,9vw,2.7rem);gap:.65rem}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

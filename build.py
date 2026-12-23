@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import shutil
+import textwrap
 from pathlib import Path
 from string import Template
 from urllib.parse import quote, unquote, urlsplit
@@ -87,7 +88,11 @@ def photos(entry):
         src = media_src(photo["image"])
         alt = esc(photo.get("alt") or entry["title"])
         caption = esc(photo.get("caption") or "")
-        valid.append((photo.get("featured") is True, src, alt, caption))
+        # Keep research figures legible by default; editors can opt into a crop.
+        fit = photo.get("thumbnail_fit") or "contain"
+        if fit not in ("contain", "cover"):
+            fit = "contain"
+        valid.append((photo.get("featured") is True, src, alt, caption, fit))
     # The first marked photo wins if several are marked. Otherwise use the first.
     for i, photo in enumerate(valid):
         if photo[0]:
@@ -96,18 +101,24 @@ def photos(entry):
     return valid
 
 
-def photo_figure(photo, class_name=""):
-    _, src, alt, caption = photo
+def photo_figure(photo, class_name="", thumbnail=False, detail_url=""):
+    _, src, alt, caption, fit = photo
+    img = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async">'
+    if thumbnail:
+        img = f'<a href="{detail_url}" aria-label="View project details">{img}</a>'
+        return f'<figure class="post-photo featured-photo fit-{fit}">{img}</figure>'
     label = f'<figcaption>{caption}</figcaption>' if caption else ""
-    return f'<figure class="post-photo {class_name}"><img src="{src}" alt="{alt}" loading="lazy">{label}</figure>'
+    return f'<figure class="post-photo {class_name}">{img}{label}</figure>'
 
 
-def images(entry, full=False):
+def images(entry, full=False, detail_url=""):
     gallery = photos(entry)
     if not gallery:
         return ""
-    if not full or len(gallery) == 1:
-        return photo_figure(gallery[0], "featured-photo" if not full else "")
+    if not full:
+        return photo_figure(gallery[0], thumbnail=True, detail_url=detail_url)
+    if len(gallery) == 1:
+        return photo_figure(gallery[0])
     # All images remain visible if scripts are unavailable; enhancement adds manual slides.
     slides = "".join(photo_figure(photo, "slide") for photo in gallery)
     return (
@@ -131,23 +142,36 @@ def supporting_links(entry):
 
 def post_links(kind, entry, full=False):
     links = []
+    # Homepage and archive cards show no external links except a work's main URL.
     if kind == "works":
         url = public_url(entry["link"])
         if url:
             links.append(f'<a href="{url}">Open work</a>')
-        url = public_url(entry.get("resource_url"))
-        if url:
-            links.append(f'<a href="{url}">{esc(entry.get("resource_label") or "Research materials")}</a>')
-    else:
+        if full:
+            url = public_url(entry.get("resource_url"))
+            if url:
+                links.append(f'<a href="{url}">{esc(entry.get("resource_label") or "Research materials")}</a>')
+    elif full:
         primary = link(entry)
         if primary:
             links.append(primary)
     if full:
         links.extend(supporting_links(entry))
-    else:
-        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}">View details</a>')
+    elif kind != "news":
+        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}">View details <span aria-hidden="true">→</span></a>')
     return f'<div class="post-links">{"".join(links)}</div>' if links else ""
 
+
+def brief_summary(entry):
+    # Existing CMS entries keep their full summary; a custom teaser overrides the excerpt.
+    text = str(entry.get("brief_summary") or entry.get("summary") or "").strip()
+    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
+    return textwrap.shorten(text, width=205, placeholder="…")
+
+
+def description_html(entry):
+    # Only allow a tiny explicit formatting feature (bold), after escaping all HTML.
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(entry.get("summary") or ""))
 
 def post_meta(kind, entry):
     if kind == "projects":
@@ -158,22 +182,22 @@ def post_meta(kind, entry):
     return f'<time datetime="{d.isoformat()}">{d:%b} {d.day}, {d.year}</time>'
 
 
-def post_card(kind, entry):
+def post_card(kind, entry, archive=False):
     url = detail_name(kind, entry)
     title = f'<h3><a href="{url}">{esc(entry["title"])}</a></h3>'
-    meta = post_meta(kind, entry)
-    body = f'{title}<p>{esc(entry["summary"])}</p>{post_links(kind, entry)}{images(entry)}'
     if kind == "projects":
-        return f'<article class="card">{meta}{body}</article>'
+        meta = post_meta(kind, entry) if archive else ""
+        body = f'{title}<p class="teaser">{esc(brief_summary(entry))}</p>{post_links(kind, entry)}'
+        return f'<article class="card">{meta}<div class="card-copy">{body}</div>{images(entry, detail_url=url)}</article>'
     if kind == "news":
-        return f'<article class="news-item">{meta}<div>{body}</div></article>'
-    return f'<article class="work"><div>{title}{meta}<p>{esc(entry["summary"])}</p>{post_links(kind, entry)}{images(entry)}</div></article>'
+        meta = post_meta(kind, entry) if archive else ""
+        return f'<article class="news-item">{meta}<div>{title}<p class="teaser">{esc(brief_summary(entry))}</p></div></article>'
+    return f'<article class="work"><div>{title}{post_links(kind, entry)}</div></article>'
 
 
-def post_list(kind, entries):
+def post_list(kind, entries, archive=False):
     empty = {"projects": "No projects are listed yet.", "works": "No works are listed yet.", "news": "No lab updates have been posted yet."}
-    return "".join(post_card(kind, item) for item in entries) or f'<p class="empty">{empty[kind]}</p>'
-
+    return "".join(post_card(kind, item, archive=archive) for item in entries) or f'<p class="empty">{empty[kind]}</p>'
 
 def render_pages():
     site = load(BASE / "content" / "site.json")
@@ -247,7 +271,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
         back_home = f'<a href="index.html#{home_anchor}">← Back to homepage</a>'
         body = (
             f'<section class="section archive"><div class="wrap"><p class="back-link">{back_home}</p>'
-            f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries)}</div></div></section>'
+            f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries, archive=True)}</div></div></section>'
         )
         pages[archive] = subpage(label, body)
         for entry in entries:
@@ -255,7 +279,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
             body = (
                 f'<section class="section"><div class="wrap post-detail"><p class="back-link">{back}</p>'
                 f'<h1>{esc(entry["title"])}</h1>{post_meta(kind, entry)}'
-                f'<p class="post-summary">{esc(entry["summary"])}</p>{post_links(kind, entry, full=True)}'
+                f'<p class="post-summary">{description_html(entry)}</p>{post_links(kind, entry, full=True)}'
                 f'{images(entry, full=True)}</div></section>'
             )
             markup = subpage(entry["title"], body)
