@@ -132,7 +132,7 @@ Do not rename or delete media that is still used. If replacing a picture, save t
 2. Enter a **News headline**, **Display date**, and **Full news description (detail page)**. Use the date picker or YYYY-MM-DD (e.g., 2027-03-02). Add a **Brief homepage summary** of about 200 characters; if blank, a short excerpt is generated.
 3. Add an optional related link and link label. Add photos if desired (see below), then save.
 
-The homepage automatically displays only the linked headlines and brief summaries of the three most recent announcements. Open a headline to see the date, complete text, links, and photos; **View all lab news** shows the full list. News is sorted by date (newest first). The display date does not schedule a future release: a saved item can appear as soon as the site is published.
+The homepage automatically displays the dates, linked headlines, and brief summaries of the three most recent announcements. Open a headline to see the date, complete text, links, and photos; **View all lab news** shows the full list. News is sorted by date (newest first). The display date does not schedule a future release: a saved item can appear as soon as the site is published.
 
 ### Add photos to a project, news post, or work
 
