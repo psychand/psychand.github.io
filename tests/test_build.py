@@ -15,8 +15,9 @@ class SiteTest(unittest.TestCase):
         self.assertIn(build.esc(site["name"]), page)
         self.assertIn(build.esc(site["headline"]), page)
         self.assertIn(f'<p class="section-intro">{build.esc(site["works"])}</p>', page)
+        archive = build.render_pages()["works.html"]
         for work in build.collection("works"):
-            self.assertIn(build.esc(work["title"]), page)
+            self.assertIn(build.esc(work["title"]), archive)
         self.assertLess(page.index('id="research"'), page.index('id="people"'))
         self.assertLess(page.index('id="people"'), page.index('id="works"'))
         self.assertLess(page.index('href="#people"'), page.index('href="#works"'))
@@ -53,6 +54,78 @@ class SiteTest(unittest.TestCase):
         self.assertLess(page.index("Latest test"), page.index("Older test"))
         self.assertIn('datetime="2026-03-01"', page)
 
+    def test_featured_posts_and_archives(self):
+        projects = [
+            {"title": f"Project {i}", "area": "Methods", "summary": "Summary",
+             "order": i, "featured": i in (1, 3, 5)}
+            for i in range(6)
+        ]
+        news = [
+            {"title": f"News {i}", "date": f"2026-01-{i+1:02}", "summary": "Update"}
+            for i in range(5)
+        ]
+        works = [
+            {"title": f"Work {i}", "authors": "Author", "year": 2020+i, "venue": "Venue",
+             "summary": "Summary", "link": "https://example.org", "featured": i in (0, 2, 4)}
+            for i in range(5)
+        ]
+        data = {"projects": projects, "news": news, "works": works, "people": []}
+        with patch.object(build, "collection", side_effect=lambda name: data[name]):
+            pages = build.render_pages()
+        for kind, records, shown, archive in (
+            ("projects", projects, {1, 3, 5}, "research.html"),
+            ("news", news, {2, 3, 4}, "news.html"),
+            ("works", works, {0, 2, 4}, "works.html"),
+        ):
+            for i, record in enumerate(records):
+                filename = build.detail_name(kind, record)
+                self.assertIn(filename, pages)
+                self.assertIn(filename, pages[archive])
+                self.assertEqual(filename in pages["index.html"], i in shown)
+                self.assertIn("index.html#home", pages[filename])
+            self.assertIn(f'href="{archive}"', pages["index.html"])
+        self.assertEqual(build.featured([{"title": str(i)} for i in range(4)]),
+                         [{"title": str(i)} for i in range(3)])
+
+    def test_optional_photos_and_additional_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "media").mkdir()
+            for name in ("first.jpg", "chosen photo.png", "third.gif"):
+                (base / "media" / name).touch()
+            entry = {
+                "title": "Example", "area": "Methods", "summary": "Post text",
+                "link": "https://example.org/main", "link_label": "Main link",
+                "additional_links": [{"label": "Extra <link>", "url": "https://example.org/extra"}],
+                "photos": [
+                    {"image": "/media/first.jpg", "alt": "First"},
+                    {"image": "/media/chosen photo.png", "alt": "Chosen <photo>", "featured": True,
+                     "caption": "Caption & detail"},
+                    {"image": "/media/third.gif", "alt": "Third"},
+                ]
+            }
+            with patch.object(build, "BASE", base):
+                card = build.post_card("projects", entry)
+                detail = build.post_links("projects", entry, full=True) + build.images(entry, full=True)
+                self.assertNotIn("example.org/extra", card)
+                self.assertIn("example.org/extra", detail)
+                self.assertIn("Extra &lt;link&gt;", detail)
+                self.assertIn("media/chosen%20photo.png", card)
+                self.assertNotIn("first.jpg", card)
+                self.assertLess(card.index("Post text"), card.index("Main link"))
+                self.assertLess(card.index("Main link"), card.index("chosen%20photo.png"))
+                self.assertIn("Chosen &lt;photo&gt;", detail)
+                self.assertIn("Caption &amp; detail", detail)
+                self.assertEqual(detail.count('class="post-photo slide"'), 3)
+                self.assertLess(detail.index("example.org/extra"), detail.index("chosen%20photo.png"))
+                self.assertLess(detail.index("chosen%20photo.png"), detail.index("first.jpg"))
+                self.assertEqual(build.images({"title": "No photo"}), "")
+                self.assertNotIn("slide-controls", build.images(dict(entry, photos=entry["photos"][:1]), full=True))
+                self.assertIn("first.jpg", build.images(dict(entry, photos=entry["photos"][:1])))
+                self.assertIn("first.jpg", build.images(dict(entry, photos=[dict(p, featured=False) for p in entry["photos"]])))
+                with self.assertRaisesRegex(ValueError, "media folder"):
+                    build.media_src("/media/../first.jpg")
+
     def test_empty_opportunity_is_hidden(self):
         original_load = build.load
         def edited_site(path):
@@ -84,6 +157,26 @@ class SiteTest(unittest.TestCase):
             with patch.object(build, "BASE", path):
                 mark = build.portrait({"name": "Test Person", "photo": "/media/lab image.jpg"})
             self.assertIn('src="media/lab%20image.jpg"', mark)
+
+    def test_nested_media_paths_and_build_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            nested = base / "media" / "Profiles and News" / "Conference"
+            nested.mkdir(parents=True)
+            image = nested / "Photo 1.jpg"
+            image.write_bytes(b"fixture")
+            (nested / ".gitkeep").touch()
+            with patch.object(build, "BASE", base):
+                self.assertEqual(build.media_src("/media/Profiles and News/Conference/Photo 1.jpg"),
+                                 "media/Profiles%20and%20News/Conference/Photo%201.jpg")
+                self.assertEqual(build.media_src("/media/Profiles%20and%20News/Conference/Photo%201.jpg"),
+                                 "media/Profiles%20and%20News/Conference/Photo%201.jpg")
+                with self.assertRaisesRegex(ValueError, "media folder"):
+                    build.media_src("/media/Profiles and News/../Conference/Photo 1.jpg")
+                output = base / "dist"
+                build.copy_media(output)
+                self.assertEqual((output / image.relative_to(base)).read_bytes(), b"fixture")
+                self.assertFalse((output / nested.relative_to(base) / ".gitkeep").exists())
 
     def test_link_requires_https(self):
         with self.assertRaisesRegex(ValueError, "HTTPS"):
