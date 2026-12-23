@@ -6,13 +6,13 @@
 @media(max-width:22rem){.wrap{width:calc(100% - 1.5rem)}.hero h1{font-size:2.65rem}}
 
 /* Content that can grow without changing the page design. */
-.publication-list{max-width:56rem;border-top:1px solid var(--line)}
-.publication{padding:1.2rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.publication h3,.faq h3,.opportunity h3{margin:0;font-size:1.2rem;line-height:1.35}
-.publication p{max-width:50rem;margin:.55rem 0;color:var(--muted)}
-.publication .pub-meta{font-size:.94rem;color:var(--plum)}
-.publication h3 a{font-weight:740}
-.publication div>a{font-size:.94rem;font-weight:650}
+.works-list{max-width:56rem;border-top:1px solid var(--line)}
+.work{padding:1.2rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.work h3,.faq h3,.opportunity h3{margin:0;font-size:1.2rem;line-height:1.35}
+.work p{max-width:50rem;margin:.55rem 0;color:var(--muted)}
+.work .work-meta{font-size:.94rem;color:var(--plum)}
+.work h3 a{font-weight:740}
+.work div>a{font-size:.94rem;font-weight:650}
 .faq,.opportunity{max-width:46rem;margin-top:1.65rem}
 .faq h3{margin-bottom:.6rem}
 .faq details{background:#f9fcfa;border:1px solid #b4ccbd;border-radius:.48rem;margin-bottom:.55rem}

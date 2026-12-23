@@ -20,9 +20,9 @@ See the [Pages CMS collaborator guide](https://pagescms.org/docs/guides/collabor
 ## Routine editing for lab members
 
 1. Open the Pages CMS invitation and sign in. Confirm you’re editing the `editorial` branch.
-2. Pick **People**, **Research projects**, **Publications and research materials**, **Lab news**, **Prospective student FAQ**, or **Lab introduction and contact**. Open an existing entry or create a new one, complete the fields, and save.
+2. Pick **People**, **Research projects**, **Works**, **Lab news**, **Prospective student FAQ**, or **Lab introduction and contact**. Open an existing entry or create a new one, complete the fields, and save.
 3. For a bio, choose its group and use only an approved headshot, or leave it blank. To move someone off the current roster without deleting their record, change their group to **Alumni**. For news, enter a display date and a short announcement; the date controls sort order, not scheduling.
-4. In **Publications and research materials**, add a paper link, a short summary, and optionally a link to public data, code, or a poster. In **Lab introduction and contact**, use **Current opportunity** for a publicly approved recruiting notice; clear that field when the notice expires. Leaving it blank hides the entire notice. The fields do not create an application form or collect personal information.
+4. In **Works**, add a paper link, a short summary, and optionally a link to public data, code, or a poster. In **Lab introduction and contact**, use **Current opportunity** for a publicly approved recruiting notice; clear that field when the notice expires. Leaving it blank hides the entire notice. The fields do not create an application form or collect personal information.
 5. Tell the designated reviewer that the changes are ready. Saving updates the repository’s selected branch; it does not publish the site.
 
 ## Local preview and checks
@@ -40,4 +40,4 @@ Open `dist/index.html` in a browser. Rebuild after local edits. The standalone H
 
 The website software and its technical documentation are available under the [MIT License](LICENSE). This covers the reusable site templates, CSS, build and test code, and GitHub Pages and Pages CMS configuration.
 
-The MIT grant does **not** cover the HAND Lab name or logo, institutional names, marks or branding, profile photos or other images supplied for the site, or editorial content such as bios, project descriptions, publications listings, news, and recruitment copy. Site content stored in `content/` and assets added to `media/` are not part of the MIT-licensed software. No trademark license is granted. Materials remain subject to their respective rights; third-party papers, data, and other linked resources retain their own terms. Public access to the site or repository is not permission to reuse those materials beyond any rights you already have.
+The MIT grant does **not** cover the HAND Lab name or logo, institutional names, marks or branding, profile photos or other images supplied for the site, or editorial content such as bios, project descriptions, works listings, news, and recruitment copy. Site content stored in `content/` and assets added to `media/` are not part of the MIT-licensed software. No trademark license is granted. Materials remain subject to their respective rights; third-party papers, data, and other linked resources retain their own terms. Public access to the site or repository is not permission to reuse those materials beyond any rights you already have.
