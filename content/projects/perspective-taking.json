@@ -1,5 +1,5 @@
 {
-  "title": "Measuring perspective taking",
+  "title": "What cognitive processes are involved in ToM?",
   "area": "Theory of mind",
   "order": 3,
   "brief_summary": "We investigate how cognitive tasks measure the ability to understand others’ perspectives and how people differ in that ability.",
@@ -9,9 +9,9 @@
   "featured": true,
   "photos": [
     {
-      "image": "/media/Projects/perspective-taking.webp",
-      "alt": "A wireframe cube with overlapping mint and lavender faces can be seen from two perspectives.",
-      "caption": "Which face of the cube appears closer to you? AI-generated illustration.",
+      "image": "/media/Projects/DT_Example.png",
+      "alt": "An exemplar trial of the Director Task, measuring the cognitive perspective taking in Theory of Mind.",
+      "caption": "An exemplar trial of the Director Task, measuring the cognitive perspective taking in Theory of Mind.",
       "featured": true,
       "thumbnail_fit": "cover"
     }

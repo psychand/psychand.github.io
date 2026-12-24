@@ -24,6 +24,13 @@
       "caption": "Hao et al. (2025) Figure 7: The structural regression model of the four factors of WM measures predicting WASI Verbal and Matrix T scores",
       "featured": true,
       "thumbnail_fit": "cover"
+    },
+    {
+      "image": "/media/Projects/BRM_WMIRT.png",
+      "alt": "Navarro et al. (2024): Item Tracelines from a Generalized Partial Credit Model of Symmetry Span Task",
+      "caption": "Navarro et al. (2024): Item Tracelines from a Generalized Partial Credit Model of Symmetry Span Task",
+      "featured": false,
+      "thumbnail_fit": "cover"
     }
   ]
 }
