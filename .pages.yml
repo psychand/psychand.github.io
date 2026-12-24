@@ -10,8 +10,8 @@ content:
     path: content/site.json
     fields:
       - { name: name, label: Short lab name, type: string, required: true }
-      - { name: full_name, label: Full lab name, type: string, required: true }
       - { name: affiliation, label: Affiliation, type: string, required: true }
+      - { name: full_name, label: Full lab name, type: string, required: true }
       - { name: headline, label: Homepage headline, type: string, required: true }
       - { name: intro, label: Homepage introduction, type: text, required: true }
       - { name: approach, label: Research introduction, type: text, required: true }
