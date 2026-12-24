@@ -39,7 +39,7 @@
 .post-photo figcaption{font-size:.88rem;color:var(--muted);margin:.35rem 0 0;overflow-wrap:anywhere}
 .archive h1,.post-detail h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.15rem,4.6vw,3.7rem);font-weight:500;line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;margin:.5rem 0 1.2rem}
 .post-detail{max-width:54rem;min-height:55vh}
-.post-detail .post-summary{font-size:1.1rem;white-space:pre-line;color:var(--muted)}
+.post-detail .post-summary{font-size:1.1rem;white-space:normal;color:var(--muted)}
 .post-detail .work-meta,.post-detail time{color:var(--plum)}
 .back-link{margin:0 0 .85rem;font-weight:650}
 .photo-gallery{max-width:40rem;margin:1.2rem 0 0}
@@ -128,3 +128,16 @@
   .brand{font-size:clamp(1.95rem,9vw,2.7rem);gap:.65rem}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+
+/* Markdown descriptions and concise Works teasers. */
+#works .work-copy{min-width:0}
+#works .work-copy .teaser{font-size:.98rem;line-height:1.55;margin:.38rem 0 0;color:var(--muted)}
+.post-summary p{margin:0 0 .9rem}
+.post-summary ul,.post-summary ol{padding-left:1.5rem;margin:.75rem 0 1rem}
+.post-summary li{margin:.28rem 0}
+.post-summary h1,.post-summary h2,.post-summary h3,.post-summary h4,.post-summary h5,.post-summary h6{font-family:inherit;font-size:1.35rem;font-weight:730;line-height:1.35;margin:1.2rem 0 .45rem;letter-spacing:normal}
+.post-summary blockquote{border-left:3px solid var(--line);margin:.8rem 0;padding:.1rem 0 .1rem 1rem}
+.post-summary pre{overflow:auto;background:var(--wash);padding:.75rem;border-radius:.4rem}
+.post-summary table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.post-summary th,.post-summary td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left}
