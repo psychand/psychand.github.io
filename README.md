@@ -122,7 +122,7 @@ Do not rename or delete media that is still used. If replacing a picture, save t
 2. Enter the **Work title**, **Authors (short display format)**, **Year**, **Journal or venue**, and **Full work description (detail page)**. For a conference poster, use the conference name as the venue.
 3. Enter a working **Work link (HTTPS)**. This is required; use a DOI, publisher page, or an approved publicly accessible poster or preprint.
 4. If available, enter an optional **Supporting material link** and **Supporting material link text**, such as “Open data” or “Analysis code.” If it is not appropriate to share the materials publicly, leave these blank.
-5. Add any further resources using **Additional supporting links**. Each row has its own link text and full HTTPS URL. Supporting links, author/year/venue information, descriptions, and pictures appear on the detail page. The homepage shows the title, Open work, and View details only.
+5. Add any further resources using **Additional supporting links**. Each row has its own link text and full HTTPS URL. Supporting links, author/year/venue information, descriptions, and pictures appear on the detail page. The homepage shows the title, a brief summary, Open work, and View details. Add a **Brief homepage summary** of about 200 characters; leave it blank to use an excerpt from the full description.
 6. Turn on **Feature on homepage** for up to three works. The selected works appear newest year first, then alphabetically within the same year. If none are selected, the first three appear automatically; if more than three are selected, only the first three selected entries appear. **View all works** includes the full collection.
 7. Add photos if desired (see below), then save.
 
@@ -133,6 +133,10 @@ Do not rename or delete media that is still used. If replacing a picture, save t
 3. Add an optional related link and link label. Add photos if desired (see below), then save.
 
 The homepage automatically displays the dates, linked headlines, and brief summaries of the three most recent announcements. Open a headline to see the date, complete text, links, and photos; **View all lab news** shows the full list. News is sorted by date (newest first). The display date does not schedule a future release: a saved item can appear as soon as the site is published.
+
+### Format the full description of a project, news post, or work
+
+In the **Full description** field, use the visual editor toolbar to make text bold or italic, add headings, organize paragraphs into bulleted or numbered lists, and insert HTTPS links. You can also switch to **Source** to edit Markdown directly. Links must use complete HTTPS addresses. Photos should still be added using the dedicated **Photos** field so the featured image and slideshow work correctly. Homepage summaries remain plain text.
 
 ### Add photos to a project, news post, or work
 
@@ -291,11 +295,12 @@ Changing a CMS **label** (the words people see in the form) is different from ch
 If you need to see a draft instead of just checking GitHub's automated test results, open [editorial in GitHub](https://github.com/psychand/psychand.github.io/tree/editorial). From **Code**, download the ZIP or clone the repository and check out `editorial`. Extract the ZIP if necessary. On a computer with Python 3.10 or later, open a terminal in the extracted repository folder and run:
 
 ```sh
+python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 python3 build.py
 ```
 
-On Windows, try `py -3` instead of `python3` if needed. Open the resulting `dist/index.html` in a browser. No additional Python packages are needed. Keep the entire `dist` folder together so photos are available. Rebuild after each local edit. Do not upload the generated `dist` folder; the workflow generates it from the source.
+On Windows, try `py -3` instead of `python3` if needed. Open the resulting `dist/index.html` in a browser. The build uses a pinned Markdown parser listed in requirements.txt; install it with the command above before running a local build. Keep the entire `dist` folder together so photos are available. Rebuild after each local edit. Do not upload the generated `dist` folder; the workflow generates it from the source.
 
 ### Useful documentation
 
