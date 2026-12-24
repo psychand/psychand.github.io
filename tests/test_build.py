@@ -147,6 +147,34 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(build.featured([{"title": str(i)} for i in range(4)]),
                          [{"title": str(i)} for i in range(3)])
 
+    def test_post_action_names_follow_title_edits(self):
+        project = {"title": "Project", "_stem": "project", "area": "Methods",
+                   "summary": "A task.", "photos": [{"image": "/media/task.png", "alt": "Task diagram"}]}
+        work = {"title": "Paper", "_stem": "paper", "authors": "Author", "year": 2026,
+                "venue": "Journal", "summary": "A study.", "link": "https://example.org/paper"}
+        data = {"projects": [project], "works": [work], "people": [], "news": []}
+        project_page = build.detail_name("projects", project)
+        work_page = build.detail_name("works", work)
+        with patch.object(build, "collection", side_effect=data.__getitem__), \
+                patch.object(build, "media_src", return_value="media/task.png"):
+            for suffix in ("", ' "A & B" <revised>'):
+                project["title"] = "Project" + suffix
+                work["title"] = "Paper" + suffix
+                pages = build.render_pages()
+                for entry, target, archive in ((project, project_page, "research.html"),
+                                               (work, work_page, "works.html")):
+                    title = html.escape(entry["title"])
+                    details = f'href="{target}" aria-label="View details for {title}"'
+                    for name in ("index.html", archive):
+                        with self.subTest(page=name, title=title):
+                            self.assertIn(f'{details}>View details <span aria-hidden="true">→</span>', pages[name])
+                            if entry is project:
+                                self.assertIn(f'{details}><img src="media/task.png" alt="Task diagram"', pages[name])
+                for name in ("index.html", "works.html", work_page):
+                    self.assertIn(f'href="https://example.org/paper" aria-label="Open work for '
+                                  f'{html.escape(work["title"])}">Open work</a>', pages[name])
+                self.assertNotIn("View details for", pages[project_page])
+
     def test_optional_photos_and_additional_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
