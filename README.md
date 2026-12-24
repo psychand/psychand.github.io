@@ -37,55 +37,55 @@ This handbook is for the lab director, website administrators, and student worke
 
 The website is a static site: visitors see a web page built from the content and design files in GitHub. Pages CMS (Content Management System) provides an easy-to-use editing screen for those files. GitHub Pages hosts the website, and GitHub Actions runs checks and updates the public site.
 
-We use two permanent branches (working copies of the same repository):
+We use two permanent branches in the repository for file management (working copies of the same repository):
 
-- **`editorial`** is where we prepare and save changes for review.
-- **`main`** contains the approved version ready for publishing.
+- **`editorial`** is where we prepare and save changes for review before updating.
+- **`main`** contains the approved version ready for publishing the live website.
 
 Our normal workflow is:
 
-**Edit in Pages CMS on `editorial` → Save → Admin reviews and merges into `main` → Admin runs the publishing workflow → Check the live site.**
+**Edit in Pages CMS on `editorial` → Save → Admin reviews and merges the edits into `main` → Admin runs the publishing workflow → Check the live site**
 
 Saving is not the same as publishing. Merging is not the same as publishing either. The public site updates only when an administrator runs our publishing workflow on `main` and it succeeds.
 
 > [!IMPORTANT]
-> Both branches of this repository are public. Being on `editorial` keeps changes off the live website, not confidential. Do NOT upload private information, participant data, internal documents, credentials, unpublished research materials without approval, or photos without permission.
+> Both branches of this repository are public. Being on `editorial` keeps changes off the live website, but not confidential. Do NOT upload private information, participant data, internal documents, credentials, unpublished research materials without approval, or photos without permission.
 
 ### Who does what?
 
 - **Student editors** prepare assigned posts and approved images in Pages CMS, save on `editorial`, and tell Dr. Han Hao what is ready for review.
-- **Dr. Han Hao** reviews the full set of changes, checks the preview and build, merges approved changes into `main`, and publishes the website.
-- **Repository owner (also technical maintainer):** handles site settings, template or schema changes, permissions, and recovery.
+- **Admin** reviews the full set of changes, checks the preview and build, merges approved changes into `main`, and publishes the website.
+- **Repository owner (also tech maintainer):** handles site settings, template or schema changes, permissions, and recovery.
 
-Actual technical permissions depend on GitHub and Pages CMS settings. See [access management](#6-website-administration-and-semester-maintenance).
+Actual technical permissions depend on GitHub and Pages CMS settings. See [access management](#6-website-administration-and-semester-maintenance) for more details.
 
 ## 2. Getting access
 
 ### For student editors
 
-1. Ask the lab administrator to invite you to Pages CMS using your email address.
+1. Ask the lab admin to invite you to Pages CMS using your email address.
 2. Open the invitation email and sign in using the email address that received it. An invited CMS collaborator does not need their own GitHub account.
 3. Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial).
-4. Check the project menu at the top of the sidebar each time you open the editor. If it shows `main`, open the menu, select **Branch: main**, then choose **`editorial`**. If `editorial` is missing, contact the lab administrator before editing.
-5. You should see the content sections listed below. Contact the administrator if the project or an assigned section is missing.
+4. Check the project menu at the top of the sidebar each time you open the editor. If it shows `main`, open the menu, select **Branch: main**, then choose **`editorial`** under it. If `editorial` is missing, contact the lab administrator before editing anything.
+5. You should see the content sections listed in the sidebar. Contact the admin if the project or an assigned section is missing.
 
-**Before each session**, agree on who will edit each post. Work only on the assigned entries in **Lab news**, **Research projects**, or **Works** and their approved images. Other sections may be visible. Ask Dr. Hao before changing anything else, renaming files, or deleting posts or images.
+**Before each session**, agree on who will work on which post. Work only on the assigned entries such as in **Lab news**, **Research projects**, or **Works** and their approved images. Other sections may be visible but should remain unchanged most of the time. Double-check with admin if you would like to changing anything else, renaming files, or deleting posts or images.
 
 ### For administrators
 
-Sign in to Pages CMS with your own GitHub account and the appropriate repository access. For reviewing and publishing, also sign in to [GitHub](https://github.com/). You may be able to read the public repository while signed out, but need permission to make changes. Do not share an account or password.
+Sign in to Pages CMS with your own GitHub account and the appropriate repository access. For reviewing and publishing, also sign in to [GitHub](https://github.com/). You may be able to read the public repository while signed out, but need access permission to make changes.
 
 ## 3. Editing content: student and admin guide
 
-Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) and confirm that `editorial` is selected. The Pages CMS menu includes these sections.
+Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) and confirm that `editorial` is selected before starting any updates. The Pages CMS menu currently includes these sections.
 
 - **Lab introduction and contact**: homepage, section introductions, affiliation, contact, and current opportunity.
-- **People**: member biographies and headshots.
-- **Research projects**: project descriptions.
-- **Works**: papers, posters, conference presentations, and other research outputs.
-- **Lab news**: short dated announcements.
+- **People**: member profiles and headshots/avatars.
+- **Research projects**: descriptions of the current primary projects in the lab.
+- **Works**: publications, preprints, presentations, posters, ...etc.
+- **Lab news**: short announcements of the happenings in the lab.
 - **Prospective student FAQ**: questions and answers for students interested in joining.
-- **Media**: approved photos and other image files.
+- **Media**: approved photos and other image files for the website.
 
 ### Basic editing steps (same for all sections)
 
