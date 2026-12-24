@@ -127,6 +127,15 @@
   .post-detail .post-photo img{aspect-ratio:16 / 10}
   .brand{font-size:clamp(1.95rem,9vw,2.7rem);gap:.65rem}
 }
+/* Keep all six phone links visible in two rows, with room for Join & Contact. */
+@media(max-width:30rem){
+  .top .wrap{padding-block:.4rem .125rem;gap:.125rem}
+  .affiliation{margin-top:.125rem;padding-block:.3rem;line-height:1.3}
+  .top nav{width:100%}
+  .top ul{display:grid;grid-template-columns:1fr 1fr minmax(min(8rem,42%),1fr);gap:0}
+  .top a:not(.brand){display:flex;align-items:center;justify-content:center;min-height:2.75rem;text-align:center;overflow-wrap:anywhere}
+  .top nav a:focus-visible{outline-offset:-3px}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
 
