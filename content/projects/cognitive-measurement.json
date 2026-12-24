@@ -15,10 +15,17 @@
   ],
   "photos": [
     {
-      "image": "/media/Projects/cognitive-measurement.webp",
-      "alt": "Several curves converge at a mint diamond, representing different processes that contribute to one score.",
-      "caption": "Several cognitive processes can contribute to a single task score. AI-generated illustration.",
+      "image": "/media/Projects/POT_Conceptual.png",
+      "alt": "Process Overlap Theory conceptual illustration in Kovacs & Conway (2016).",
+      "caption": "Process Overlap Theory conceptual illustration in Kovacs & Conway (2016).",
       "featured": true,
+      "thumbnail_fit": "cover"
+    },
+    {
+      "image": "/media/Projects/TTT_Poster.png",
+      "alt": "Major results presented in the TTT simulation project poster at Psychonomics 2026.",
+      "caption": "Major results presented in the TTT simulation project poster at Psychonomics 2026.",
+      "featured": false,
       "thumbnail_fit": "cover"
     }
   ]
