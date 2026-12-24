@@ -1,6 +1,7 @@
 """Content-to-page smoke tests, without adding demo entries to the repository."""
 import html
 import re
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -73,6 +74,49 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(short.endswith("task…"))
         self.assertEqual(build.meta_description('"><img src=x>', "Title"), "&quot;&gt;&lt;img src=x&gt;")
         self.assertEqual(build.meta_description("x" * 300, "A & B"), "A &amp; B")
+
+    def test_sharing_metadata_in_built_pages(self):
+        root = "https://psychand.github.io/"
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            image = output / "hand-lab-share.png"
+            png = image.read_bytes()
+            self.assertEqual(png, (build.BASE / image.name).read_bytes())
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", png[16:24]), (1200, 630))
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    head = page.read_text(encoding="utf-8").split("</head>", 1)[0]
+                    tags = re.findall(r'<meta property="og:([^"]+)" content="([^"]*)">', head)
+                    og = dict(tags)
+                    self.assertEqual(len(tags), len(og))
+                    self.assertEqual(og["url"], root if page.name == "index.html" else root + page.name)
+                    self.assertEqual(og["title"], re.search(r"<title>(.*?)</title>", head, re.S)[1])
+                    self.assertEqual(og["description"], re.search(r'<meta name="description" content="([^"]*)">', head)[1])
+                    self.assertEqual(og["type"], "website")
+                    self.assertEqual(og["image"], root + image.name)
+                    self.assertEqual(og["image:type"], "image/png")
+                    self.assertEqual((og["image:width"], og["image:height"]), ("1200", "630"))
+                    self.assertIn("HAND Lab", og["image:alt"])
+                    self.assertIn('<meta name="twitter:card" content="summary_large_image">', head)
+
+    def test_sharing_follows_new_and_edited_posts(self):
+        post = {"_stem": "Spring update", "date": "2027-01-01", "title": 'A & B "study"',
+                "summary": "Our **first** update."}
+        data = {"projects": [], "works": [], "people": [], "news": [post]}
+        filename = build.detail_name("news", post)
+        with patch.object(build, "collection", side_effect=data.__getitem__):
+            original = build.render_pages()[filename]
+            post.update(title="New <results>", brief_summary='A "second" update & more.')
+            revised = build.render_pages()[filename]
+        for page in (original, revised):
+            self.assertIn(f'<meta property="og:url" content="https://psychand.github.io/{filename}">', page)
+        self.assertIn('property="og:title" content="A &amp; B &quot;study&quot; | ', original)
+        self.assertIn('property="og:description" content="Our first update."', original)
+        self.assertIn('property="og:title" content="New &lt;results&gt; | ', revised)
+        self.assertIn('property="og:description" content="A &quot;second&quot; update &amp; more."', revised)
 
     def test_shared_header_logo_in_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
