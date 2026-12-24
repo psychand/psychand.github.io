@@ -14,6 +14,8 @@ from urllib.parse import quote, unquote, urlsplit
 from markdown_it import MarkdownIt
 
 BASE = Path(__file__).resolve().parent
+SITE_URL = "https://psychand.github.io/"
+SHARE_IMAGE = "hand-lab-share.png"
 GROUPS = ("Director", "Graduate Students", "Undergraduate Researchers", "Collaborators", "Alumni")
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 
@@ -286,7 +288,10 @@ def render_pages():
     if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", site["email"]):
         raise ValueError("Contact email must be a single valid email address.")
     data.update({
+        "page_title": f'{data["s_name"]} | {data["s_full_name"]}',
         "page_description": meta_description(site["intro"], site["full_name"]),
+        "page_url": SITE_URL,
+        "share_image": SITE_URL + SHARE_IMAGE,
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
         "works": post_list("works", featured(works)),
         "opportunity": opportunity,
@@ -302,7 +307,6 @@ def render_pages():
     _, foot = rest.split("</main>", 1)
     # Main navigation links return to the matching homepage section.
     head = re.sub(r'href="#(home|research|people|works|news|join)"', r'href="index.html#\1"', head)
-    head = head.replace("$s_name | $s_full_name", "$page_title | $s_name")
     script = """<script>
 document.querySelectorAll('.photo-gallery').forEach(gallery => {
   const slides = [...gallery.querySelectorAll('.slide')];
@@ -320,9 +324,10 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
 });
 </script>"""
 
-    def subpage(title, body, description):
+    def subpage(filename, title, body, description):
         shell = head + '<main id="main" tabindex="-1">$page_body</main>' + foot
-        return Template(shell).substitute(data, page_title=esc(title), page_body=body,
+        return Template(shell).substitute(data, page_title=f'{esc(title)} | {data["s_name"]}',
+                                          page_url=SITE_URL + filename, page_body=body,
                                           page_description=meta_description(description, title))
 
     archive_descriptions = {
@@ -340,7 +345,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
             f'<section class="section archive"><div class="wrap"><p class="back-link">{back_home}</p>'
             f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries, archive=True)}</div></div></section>'
         )
-        pages[archive] = subpage(label, body, archive_descriptions[kind])
+        pages[archive] = subpage(archive, label, body, archive_descriptions[kind])
         for entry in entries:
             back = f'<a href="{archive}">← {label}</a>'
             body = (
@@ -349,8 +354,9 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
                 f'<div class="post-summary">{description_html(entry)}</div>{post_links(kind, entry, full=True)}'
                 f'{images(entry, full=True)}</div></section>'
             )
-            markup = subpage(entry["title"], body, brief_summary(entry))
-            pages[detail_name(kind, entry)] = markup.replace("</body>", script + "</body>")
+            filename = detail_name(kind, entry)
+            markup = subpage(filename, entry["title"], body, brief_summary(entry))
+            pages[filename] = markup.replace("</body>", script + "</body>")
     return pages
 
 
@@ -380,6 +386,7 @@ def main():
     for filename, page in pages.items():
         (output / filename).write_text(page, encoding="utf-8")
     shutil.copy2(BASE / "hand-logo-web.png", output)
+    shutil.copy2(BASE / SHARE_IMAGE, output)
     copy_media(output)
     print(f"Built {output / 'index.html'}")
 
