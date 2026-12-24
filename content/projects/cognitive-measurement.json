@@ -12,5 +12,14 @@
       "label": "Kovacs & Conway (2019)",
       "url": "https://www.sciencedirect.com/science/article/abs/pii/S2211368119300658"
     }
+  ],
+  "photos": [
+    {
+      "image": "/media/Projects/cognitive-measurement.webp",
+      "alt": "Paths from a target, shape cards and an hourglass converge on a dial representing one task score.",
+      "caption": "Several cognitive processes can contribute to a single task score. AI-generated illustration.",
+      "featured": true,
+      "thumbnail_fit": "contain"
+    }
   ]
 }

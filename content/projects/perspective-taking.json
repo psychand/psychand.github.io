@@ -6,5 +6,14 @@
   "link": "https://hanhao23.github.io/talk/tometricstalk/",
   "link_label": "SWPA 2025 Talk",
   "featured": true,
-  "brief_summary": "We investigate how cognitive tasks measure the ability to understand others’ perspectives and how people differ in that ability."
+  "brief_summary": "We investigate how cognitive tasks measure the ability to understand others’ perspectives and how people differ in that ability.",
+  "photos": [
+    {
+      "image": "/media/Projects/perspective-taking.webp",
+      "alt": "Two people look at different faces of a cube. One sees a circle and the other sees a triangle.",
+      "caption": "What does the other person see from where they stand? AI-generated illustration.",
+      "featured": true,
+      "thumbnail_fit": "contain"
+    }
+  ]
 }
