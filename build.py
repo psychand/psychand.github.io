@@ -16,6 +16,7 @@ from markdown_it import MarkdownIt
 BASE = Path(__file__).resolve().parent
 SITE_URL = "https://psychand.github.io/"
 SHARE_IMAGE = "hand-lab-share.png"
+SITE_ASSETS = ("hand-logo-web.png", SHARE_IMAGE, "favicon.ico", "favicon-192.png", "apple-touch-icon.png")
 GROUPS = ("Director", "Graduate Students", "Undergraduate Researchers", "Collaborators", "Alumni")
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 
@@ -385,8 +386,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     for filename, page in pages.items():
         (output / filename).write_text(page, encoding="utf-8")
-    shutil.copy2(BASE / "hand-logo-web.png", output)
-    shutil.copy2(BASE / SHARE_IMAGE, output)
+    for asset in SITE_ASSETS:
+        shutil.copy2(BASE / asset, output)
     copy_media(output)
     print(f"Built {output / 'index.html'}")
 
