@@ -39,7 +39,7 @@
 .post-photo figcaption{font-size:.88rem;color:var(--muted);margin:.35rem 0 0;overflow-wrap:anywhere}
 .archive h1,.post-detail h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.15rem,4.6vw,3.7rem);font-weight:500;line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;margin:.5rem 0 1.2rem}
 .post-detail{max-width:54rem;min-height:55vh}
-.post-detail .post-summary{font-size:1.1rem;white-space:pre-line;color:var(--muted)}
+.post-detail .post-summary{font-size:1.1rem;white-space:normal;color:var(--muted)}
 .post-detail .work-meta,.post-detail time{color:var(--plum)}
 .back-link{margin:0 0 .85rem;font-weight:650}
 .photo-gallery{max-width:40rem;margin:1.2rem 0 0}
@@ -48,3 +48,96 @@
 .slide-controls button:hover{background:var(--wash)}
 .slide-count{font-size:.9rem;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
+
+/* Compact homepage views. Sections use a screen-sized minimum on desktop,
+   but can grow naturally when content or browser zoom needs extra room. */
+#main > .hero .wrap{padding-block:clamp(2.25rem,5vw,4.6rem)}
+#main > section[id] .wrap{min-width:0}
+#main > section[id].section{padding-block:clamp(2.25rem,5vh,3.9rem)}
+#main > section[id] .section-intro{margin:.75rem 0 1.1rem;max-width:58rem}
+#main > section[id] .kicker{margin-bottom:.55rem}
+#research .cards{margin:1.2rem 0 0;align-items:stretch;gap:clamp(.75rem,1.5vw,1.2rem)}
+.card{padding:clamp(.95rem,1.6vw,1.25rem);overflow-wrap:anywhere}
+.card-copy{width:100%;flex:1}
+.card h3{font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.28}
+.card .teaser,.news-item .teaser{font-size:clamp(.92rem,1.15vw,1rem);line-height:1.55;margin:.55rem 0 .65rem}
+.card .featured-photo{margin:1rem 0 0;max-width:none}
+.card .featured-photo a{display:block;margin:0}
+.card .featured-photo img{aspect-ratio:16 / 10;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--wash)}
+.card .featured-photo.fit-cover img{object-fit:cover}
+/* Publications: a rule-separated bibliography with right-aligned actions. */
+#works .works-list{display:block;max-width:none;border-top:1px solid var(--line);margin-top:1.1rem}
+#works .work{padding:1.05rem 0;border-bottom:1px solid var(--line);background:transparent;overflow-wrap:anywhere}
+#works .work>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem 1.6rem;align-items:center}
+#works .work h3{font-size:clamp(1.08rem,1.55vw,1.26rem);line-height:1.35}
+#works .work h3 a{text-decoration:none}
+#works .work h3 a:hover{text-decoration:underline}
+#works .work .post-links{margin:0;justify-content:flex-end;gap:.45rem 1.15rem}
+#works .work .post-links a{white-space:nowrap}
+
+/* News: a dated editorial timeline, no cards or preview images. */
+#news .news-list{display:block;max-width:none;border:0;margin-top:1.15rem}
+#news .news-item{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.3rem 1.2rem;padding:.85rem 0 1rem;border-bottom:0;background:transparent;overflow-wrap:anywhere}
+#news .news-item time{color:var(--plum);font-weight:700;font-size:.88rem;padding-top:.16rem}
+#news .news-item>div{border-left:3px solid #a68dbe;padding-left:1.05rem;min-width:0}
+#news .news-item h3{font-size:clamp(1.12rem,1.65vw,1.35rem);line-height:1.3}
+#news .news-item h3 a{color:var(--plum)}
+#news .news-item h3 a:hover,.details-link:hover{text-decoration-thickness:2px}
+#news .news-item .teaser{margin:.4rem 0 0;max-width:49rem}
+#research .view-all,#works .view-all,#news .view-all{margin:1rem 0 0}
+.archive .news-item{display:grid;grid-template-columns:7rem minmax(0,1fr)}
+.post-detail .post-photo,.post-detail .photo-gallery{max-width:100%;width:100%}
+.post-detail .post-photo img{aspect-ratio:16 / 10;object-fit:contain;object-position:center;width:100%;height:auto;max-height:none}
+.post-detail .post-summary{overflow-wrap:anywhere}
+@media(min-width:58.01rem) and (min-height:38rem){
+  #main > section[id].section{min-height:min(100svh,43rem);display:flex;align-items:center}
+  #main > .hero{min-height:calc(100svh - 7.5rem);display:flex;align-items:center}
+  #main > section[id].section > .wrap{align-self:center}
+  #main > section[id].section h2{font-size:clamp(2.35rem,4vw,3.5rem)}
+  #research .card .featured-photo{max-width:100%}
+  #people .person-grid:has(> .person:only-child){grid-template-columns:minmax(0,42rem)}
+  #people .person{grid-template-columns:5.5rem minmax(0,1fr)}
+  #people .portrait{width:5.5rem;height:5.5rem}
+  #join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 2rem;align-items:start}
+  #join .wrap>.kicker,#join .wrap>h2,#join .wrap>.section-intro,#join .wrap>.button{grid-column:1/-1}
+  #join .opportunity,#join .faq{margin-top:.8rem;max-width:none}
+}
+@media(min-width:58.01rem) and (max-height:45rem){
+  #main > section[id].section{padding-block:1.6rem}
+  #main > section[id].section h2{font-size:clamp(2.2rem,3.3vw,3rem)}
+  #main > .hero .wrap{padding-block:1.8rem}
+  #main > .hero h1{font-size:clamp(2.8rem,5vw,4.65rem)}
+  #main > .hero .attention-cover svg{max-height:21rem}
+}
+@media(max-width:53rem){
+  #works .work>div{grid-template-columns:1fr}
+  #works .work .post-links{justify-content:flex-start}
+}
+@media(max-width:39rem){
+  #news .news-item{grid-template-columns:1fr;gap:.4rem;padding:.85rem 0}
+  #news .news-item time{margin-left:1.2rem;padding-top:0}
+  #news .news-item>div{padding-left:.85rem}
+  #works .work{padding:.88rem 0}
+  #works .work .post-links{gap:.5rem 1rem}
+  #research .cards{gap:.8rem}
+  #main > section[id].section{padding-block:2.25rem}
+  #main > section[id] .section-intro{font-size:1rem}
+  .archive .news-item{grid-template-columns:1fr}
+  .card .featured-photo{margin-top:.75rem}
+  .post-detail .post-photo img{aspect-ratio:16 / 10}
+  .brand{font-size:clamp(1.95rem,9vw,2.7rem);gap:.65rem}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+
+/* Markdown descriptions and concise Works teasers. */
+#works .work-copy{min-width:0}
+#works .work-copy .teaser{font-size:.98rem;line-height:1.55;margin:.38rem 0 0;color:var(--muted)}
+.post-summary p{margin:0 0 .9rem}
+.post-summary ul,.post-summary ol{padding-left:1.5rem;margin:.75rem 0 1rem}
+.post-summary li{margin:.28rem 0}
+.post-summary h1,.post-summary h2,.post-summary h3,.post-summary h4,.post-summary h5,.post-summary h6{font-family:inherit;font-size:1.35rem;font-weight:730;line-height:1.35;margin:1.2rem 0 .45rem;letter-spacing:normal}
+.post-summary blockquote{border-left:3px solid var(--line);margin:.8rem 0;padding:.1rem 0 .1rem 1rem}
+.post-summary pre{overflow:auto;background:var(--wash);padding:.75rem;border-radius:.4rem}
+.post-summary table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.post-summary th,.post-summary td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left}

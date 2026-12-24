@@ -110,37 +110,41 @@ Do not rename or delete media that is still used. If replacing a picture, save t
 ### Add or update a research project
 
 1. Open **Research projects** and select a project or create an entry.
-2. Enter its **Project title**, **Research area**, and **Short public summary**: briefly explain the question and approach in language a prospective student can understand.
+2. Enter its **Project title**, **Research area**, and **Full project description (detail page)**. Add a **Brief homepage summary** (about 200 characters) to preview the question and approach in accessible language; if blank, the website uses a short excerpt of the full description.
 3. The optional **Display order** controls the card position: smaller numbers come first; items with no number use the default value of 99. Ties are ordered by title.
-4. Add an optional **Related URL (HTTPS)** and **Link text**, for example “Project materials.” For more resources, use **Additional supporting links**: add a row, enter the link text and complete HTTPS URL, and repeat as needed. The extra links appear only when visitors open the project details.
+4. Add an optional **Related URL (HTTPS)** and **Link text**, for example “Project materials.” For more resources, use **Additional supporting links**: add a row, enter the link text and complete HTTPS URL, and repeat as needed. All related and supporting links appear only when visitors open the project details. The homepage shows the project title, brief summary, View details, and optional featured photo.
 5. Turn on **Feature on homepage** for up to three projects across the collection. Featured projects follow the Display order. If none are selected, the first three are shown automatically; if more than three are selected, only the first three selected entries are shown. All projects remain available under **View all research projects**.
 6. Add photos if desired (see below), then save.
 
 ### Add a work (paper, poster, presentation, etc.)
 
 1. Open **Works** and create a new entry or select an existing one.
-2. Enter the **Work title**, **Authors (short display format)**, **Year**, **Journal or venue**, and **Plain-language summary**. For a conference poster, use the conference name as the venue.
+2. Enter the **Work title**, **Authors (short display format)**, **Year**, **Journal or venue**, and **Full work description (detail page)**. For a conference poster, use the conference name as the venue.
 3. Enter a working **Work link (HTTPS)**. This is required; use a DOI, publisher page, or an approved publicly accessible poster or preprint.
 4. If available, enter an optional **Supporting material link** and **Supporting material link text**, such as “Open data” or “Analysis code.” If it is not appropriate to share the materials publicly, leave these blank.
-5. Add any further resources using **Additional supporting links**. Each row has its own link text and full HTTPS URL. These extra links appear on the detailed work page only; the original work and supporting material links remain visible on the homepage.
+5. Add any further resources using **Additional supporting links**. Each row has its own link text and full HTTPS URL. Supporting links, author/year/venue information, descriptions, and pictures appear on the detail page. The homepage shows the title, a brief summary, Open work, and View details. Add a **Brief homepage summary** of about 200 characters; leave it blank to use an excerpt from the full description.
 6. Turn on **Feature on homepage** for up to three works. The selected works appear newest year first, then alphabetically within the same year. If none are selected, the first three appear automatically; if more than three are selected, only the first three selected entries appear. **View all works** includes the full collection.
 7. Add photos if desired (see below), then save.
 
 ### Post lab news
 
 1. Open **Lab news** and create an entry.
-2. Enter a **News headline**, **Display date**, and **Short public announcement**. Use the date picker or YYYY-MM-DD (e.g., 2027-03-02).
+2. Enter a **News headline**, **Display date**, and **Full news description (detail page)**. Use the date picker or YYYY-MM-DD (e.g., 2027-03-02). Add a **Brief homepage summary** of about 200 characters; if blank, a short excerpt is generated.
 3. Add an optional related link and link label. Add photos if desired (see below), then save.
 
-The homepage automatically displays the three most recent announcements; **View all lab news** shows the full list. News is sorted by date (newest first). The display date does not schedule a future release: a saved item can appear as soon as the site is published.
+The homepage automatically displays the dates, linked headlines, and brief summaries of the three most recent announcements. Open a headline to see the date, complete text, links, and photos; **View all lab news** shows the full list. News is sorted by date (newest first). The display date does not schedule a future release: a saved item can appear as soon as the site is published.
+
+### Format the full description of a project, news post, or work
+
+In the **Full description** field, use the visual editor toolbar to make text bold or italic, add headings, organize paragraphs into bulleted or numbered lists, and insert HTTPS links. You can also switch to **Source** to edit Markdown directly. Links must use complete HTTPS addresses. Photos should still be added using the dedicated **Photos** field so the featured image and slideshow work correctly. Homepage summaries remain plain text.
 
 ### Add photos to a project, news post, or work
 
 1. Open the entry in **Research projects**, **Lab news**, or **Works** on `editorial`.
 2. Under **Photos (optional)**, add an item. Use **Photo** to select from the media library or upload an approved image. Use descriptive filenames and reasonably sized images.
 3. Enter a short **Image description (alt text)** describing what the image conveys. Add a **Caption** if useful.
-4. Repeat for each picture. Turn on **Use as featured photo** for one picture only. With one picture, it is featured automatically. With several pictures and no selection, the first is featured; if several are marked, the first marked picture wins.
-5. Save the entry. The homepage and View all lists show the featured photo after the text and links; the detailed page shows the photos in a manual slideshow (featured photo first). A post with no photos shows no image or empty placeholder.
+4. Repeat for each picture. For projects, turn on **Use as featured photo** for one picture only. For news and works, use **Show first in detail gallery** to select the opening picture. If no picture is marked, the first uploaded image is used; if several are marked, the first marked picture wins.
+5. Save the entry. Only project cards show a featured image (after the title, brief summary, and View details). Under **Featured thumbnail framing**, choose **Whole image** for a figure or poster, or **Fill frame** for a center-cropped photograph. The responsive thumbnail uses a consistent 16:10 frame. News and works show photos only on their detail pages. All detail pages show complete images in a manual slideshow (selected picture first), without cropping. A post with no photos shows no placeholder.
 6. To preview your saved edits without publishing, follow the preview steps below.
 
 Only upload photos with permission for public use. Do not delete an image from Media while any entry still uses it. Removing a photo from an entry does not require deleting the media file.
@@ -291,11 +295,12 @@ Changing a CMS **label** (the words people see in the form) is different from ch
 If you need to see a draft instead of just checking GitHub's automated test results, open [editorial in GitHub](https://github.com/psychand/psychand.github.io/tree/editorial). From **Code**, download the ZIP or clone the repository and check out `editorial`. Extract the ZIP if necessary. On a computer with Python 3.10 or later, open a terminal in the extracted repository folder and run:
 
 ```sh
+python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 python3 build.py
 ```
 
-On Windows, try `py -3` instead of `python3` if needed. Open the resulting `dist/index.html` in a browser. No additional Python packages are needed. Keep the entire `dist` folder together so photos are available. Rebuild after each local edit. Do not upload the generated `dist` folder; the workflow generates it from the source.
+On Windows, try `py -3` instead of `python3` if needed. Open the resulting `dist/index.html` in a browser. The build uses a pinned Markdown parser listed in requirements.txt; install it with the command above before running a local build. Keep the entire `dist` folder together so photos are available. Rebuild after each local edit. Do not upload the generated `dist` folder; the workflow generates it from the source.
 
 ### Useful documentation
 

@@ -10,8 +10,8 @@ content:
     path: content/site.json
     fields:
       - { name: name, label: Short lab name, type: string, required: true }
-      - { name: full_name, label: Full lab name, type: string, required: true }
       - { name: affiliation, label: Affiliation, type: string, required: true }
+      - { name: full_name, label: Full lab name, type: string, required: true }
       - { name: headline, label: Homepage headline, type: string, required: true }
       - { name: intro, label: Homepage introduction, type: text, required: true }
       - { name: approach, label: Research introduction, type: text, required: true }
@@ -55,8 +55,16 @@ content:
       - { name: title, label: Project title, type: string, required: true }
       - { name: area, label: Research area, type: string, required: true }
       - { name: order, label: Display order (lower comes first), type: number }
-      - { name: summary, label: Short public summary, type: text, required: true }
-      - { name: link, label: Related URL (HTTPS), type: string }
+      - name: brief_summary
+        label: Brief homepage summary (optional)
+        description: One or two short sentences, about 200 characters. Leave blank to automatically excerpt the full description.
+        type: text
+      - name: summary
+        label: Full project description (detail page)
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
+      - { name: link, label: Related URL (HTTPS; detail page only), type: string }
       - { name: link_label, label: Link text, type: string }
       - name: featured
         label: Feature on homepage
@@ -71,7 +79,7 @@ content:
           - { name: url, label: Complete HTTPS URL, type: string, required: true }
       - name: photos
         label: Photos (optional)
-        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        description: Mark one image as the homepage thumbnail; if none is marked, the first is used. All images appear on the detail page.
         type: object
         list: true
         fields:
@@ -79,6 +87,14 @@ content:
           - { name: alt, label: Image description (alt text), type: string, required: true }
           - { name: caption, label: Caption (optional), type: string }
           - { name: featured, label: Use as featured photo, type: boolean }
+          - name: thumbnail_fit
+            label: Featured thumbnail framing
+            description: Whole image is best for figures and posters. Fill frame crops the edges around the center.
+            type: select
+            options:
+              values:
+                - { value: contain, label: Whole image (default) }
+                - { value: cover, label: Fill frame (center crop) }
   - name: news
     label: Lab news
     type: collection
@@ -94,19 +110,27 @@ content:
         type: date
         required: true
         options: { format: yyyy-MM-dd }
-      - { name: summary, label: Short public announcement, type: text, required: true }
+      - name: brief_summary
+        label: Brief homepage summary (optional)
+        description: One or two short sentences, about 200 characters. Leave blank to automatically excerpt the full announcement.
+        type: text
+      - name: summary
+        label: Full news description (detail page)
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
       - { name: link, label: Related URL (HTTPS), type: string }
       - { name: link_label, label: Link text, type: string }
       - name: photos
         label: Photos (optional)
-        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        description: Photos appear only on the detail page. Mark one to appear first in the gallery; otherwise the first uploaded photo is used.
         type: object
         list: true
         fields:
           - { name: image, label: Photo, type: image, required: true }
           - { name: alt, label: Image description (alt text), type: string, required: true }
           - { name: caption, label: Caption (optional), type: string }
-          - { name: featured, label: Use as featured photo, type: boolean }
+          - { name: featured, label: Show first in detail gallery, type: boolean }
 
   - name: works
     label: Works
@@ -121,9 +145,17 @@ content:
       - { name: authors, label: Authors (short display format), type: string, required: true }
       - { name: year, label: Year, type: number, required: true }
       - { name: venue, label: Journal or venue, type: string, required: true }
-      - { name: summary, label: Plain-language summary, type: text, required: true }
+      - name: brief_summary
+        label: Brief homepage summary (optional)
+        description: One or two short sentences, about 200 characters. Leave blank to automatically excerpt the full description.
+        type: text
+      - name: summary
+        label: Full work description (detail page)
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
       - { name: link, label: Work link (HTTPS), type: string, required: true }
-      - { name: resource_url, label: Supporting material link (optional HTTPS URL), type: string }
+      - { name: resource_url, label: Supporting material link (detail page only), type: string }
       - { name: resource_label, label: Supporting material link text, type: string }
       - name: featured
         label: Feature on homepage
@@ -138,14 +170,14 @@ content:
           - { name: url, label: Complete HTTPS URL, type: string, required: true }
       - name: photos
         label: Photos (optional)
-        description: Add as many approved photos as needed. Mark one as the featured photo; if none is marked, the first photo is used.
+        description: Photos appear only on the detail page. Mark one to appear first in the gallery; otherwise the first uploaded photo is used.
         type: object
         list: true
         fields:
           - { name: image, label: Photo, type: image, required: true }
           - { name: alt, label: Image description (alt text), type: string, required: true }
           - { name: caption, label: Caption (optional), type: string }
-          - { name: featured, label: Use as featured photo, type: boolean }
+          - { name: featured, label: Show first in detail gallery, type: boolean }
   - name: faq
     label: Prospective student FAQ
     type: file

@@ -3,8 +3,10 @@
   "authors": "Navarro, Hao, Rosales, & Conway",
   "year": 2024,
   "venue": "Behavior Research Methods",
+  "brief_summary": "An item-level comparison of verbal and spatial working memory tasks examines how their difficulty and measurement properties differ.",
   "summary": "An item-level comparison of verbal and spatial working memory tasks examines how their difficulty and measurement properties differ.",
   "link": "https://doi.org/10.3758/s13428-023-02115-3",
   "resource_url": "https://osf.io/bhw87/",
-  "resource_label": "Data and analysis scripts"
+  "resource_label": "OSF Page",
+  "featured": false
 }
