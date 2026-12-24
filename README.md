@@ -6,10 +6,17 @@ Our lab studies individual differences in human cognition, including attention a
 
 This handbook is for the lab director, website administrators, and student workers. Most updates require only a web browser; no coding, RStudio, or Git installation is needed.
 
+> [!IMPORTANT]
+> **Always edit on the `editorial` branch.**
+>
+> Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) and bookmark this link for future use.
+>
+> Before making changes, confirm that the branch selector displays `editorial`. If it displays `main`, switch to `editorial` first.
+
 ## Quick links
 
 - **[Live HAND Lab website](https://psychand.github.io/)**: what visitors see.
-- **[Pages CMS editor](https://app.pagescms.org/github/psychand/psychand.github.io)**: where we edit website content using forms. After opening the project, select `editorial`.
+- **[Pages CMS editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial)** opens the `editorial` branch for website updates.
 - **[GitHub repository](https://github.com/psychand/psychand.github.io)**: all website files and their change history.
 - [Editorial branch](https://github.com/psychand/psychand.github.io/tree/editorial) | [Main branch](https://github.com/psychand/psychand.github.io/tree/main)
 - **[Compare editorial with main](https://github.com/psychand/psychand.github.io/compare/main...editorial)** | [Pull requests](https://github.com/psychand/psychand.github.io/pulls): review and approve changes.
@@ -58,8 +65,8 @@ Actual technical permissions depend on GitHub and Pages CMS settings. See [acces
 
 1. Ask the lab administrator to invite you to Pages CMS using your email address.
 2. Open the invitation email and sign in using the email address that received it. An invited CMS collaborator does not need their own GitHub account.
-3. Open the [HAND Lab project](https://app.pagescms.org/github/psychand/psychand.github.io). If you start from [Pages CMS](https://app.pagescms.org/), select the repository owner `psychand`, then the project `psychand.github.io`.
-4. Find the branch selector and choose **`editorial`**. Check it again whenever you return to the website editor.
+3. Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial).
+4. Check the project menu at the top of the sidebar each time you open the editor. If it shows `main`, open the menu, select **Branch: main**, then choose **`editorial`**. If `editorial` is missing, contact the lab administrator before editing.
 5. You should see the content sections listed below. Contact the administrator if the project or an assigned section is missing.
 
 ### For administrators
@@ -68,7 +75,7 @@ Sign in to Pages CMS with your own GitHub account and the appropriate repository
 
 ## 3. Editing content: student and admin guide
 
-These are the items in the Pages CMS menu. Start in [Pages CMS](https://app.pagescms.org/github/psychand/psychand.github.io) on `editorial`.
+Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) and confirm that `editorial` is selected. The Pages CMS menu includes these sections.
 
 - **Lab introduction and contact**: homepage, section introductions, affiliation, contact, and current opportunity.
 - **People**: member biographies and headshots.
@@ -237,7 +244,7 @@ GitHub keeps a history of saved changes. Before publishing, correct the relevant
 
 ### Invite or remove student editors
 
-1. Open the [HAND Lab CMS project](https://app.pagescms.org/github/psychand/psychand.github.io) as a repository manager.
+1. Open the [HAND Lab CMS project](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) as a repository manager.
 2. Open **Collaborators**, choose the invitation option, enter the approved editor's email address, and send the invitation. Ask them to sign in using that address.
 3. Verify the access they actually have. On hosted Pages CMS, restricting collaborators to a particular branch or collection using roles requires the Pro plan. Without such restrictions, collaborators can edit content exposed by the configuration on any accessible branch. In that case, editing only `editorial` is a team rule, not an enforced limit. Test protections before giving out access.
 4. On departure, remove the person from CMS Collaborators. If they also had GitHub access, review and remove that access separately where appropriate. Past saved edits remain in the repository history.
