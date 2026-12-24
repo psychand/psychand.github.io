@@ -306,7 +306,8 @@ This section is mainly for the repository owner or a technical maintainer. Norma
 - [`content/people/`](content/people), [`content/projects/`](content/projects), [`content/works/`](content/works), [`content/news/`](content/news), and [`content/faq.json`](content/faq.json): editable entries.
 - [`media/`](media): public image assets.
 - [`.pages.yml`](.pages.yml): defines what the CMS displays and which files and fields it writes. Each branch has its own copy.
-- [`page.html`](page.html), [`styles.css`](styles.css), [`hand-logo.png`](hand-logo.png): page layout, design, and logo.
+- [`page.html`](page.html) and [`styles.css`](styles.css) control layout and design.
+- Keep [`hand-logo.png`](hand-logo.png) as the original. The build copies [`hand-logo-web.png`](hand-logo-web.png) (173 × 224 pixels) into the preview and published site for all pages to share.
 - [`build.py`](build.py): reads content and creates the site; [`tests/test_build.py`](tests/test_build.py): automated checks.
 - [`.github/workflows/pages.yml`](.github/workflows/pages.yml): test and publication process. Hosting is configured to use GitHub Actions in [Settings → Pages](https://github.com/psychand/psychand.github.io/settings/pages).
 

@@ -1,6 +1,5 @@
 """Render the public site from Pages CMS content. Render safe Markdown for full post descriptions."""
 import argparse
-import base64
 import datetime as dt
 import html
 import hashlib
@@ -267,7 +266,6 @@ def render_pages():
     if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", site["email"]):
         raise ValueError("Contact email must be a single valid email address.")
     data.update({
-        "logo": "data:image/png;base64," + base64.b64encode((BASE / "hand-logo.png").read_bytes()).decode("ascii"),
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
         "works": post_list("works", featured(works)),
         "opportunity": opportunity,
@@ -352,6 +350,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     for filename, page in pages.items():
         (output / filename).write_text(page, encoding="utf-8")
+    shutil.copy2(BASE / "hand-logo-web.png", output)
     copy_media(output)
     print(f"Built {output / 'index.html'}")
 
