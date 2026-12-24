@@ -147,6 +147,7 @@ class SiteTest(unittest.TestCase):
                    "brief_summary": "Short project description.", "link": "https://example.org/project"}
         work = {"title": "Work heading", "authors": "Example Author", "year": 2026,
                 "venue": "Example Journal", "summary": "Full work discussion.",
+                "brief_summary": "Short work description.",
                 "link": "https://example.org/work", "resource_url": "https://example.org/resource"}
         data = {"projects": [project], "works": [work], "news": [news], "people": []}
         with patch.object(build, "collection", side_effect=lambda name: data[name]):
@@ -154,6 +155,7 @@ class SiteTest(unittest.TestCase):
         home = pages["index.html"]
         self.assertIn("Short announcement.", home)
         self.assertIn("Short project description.", home)
+        self.assertIn("Short work description.", home)
         for hidden in ("Complete <strong>announcement</strong>", "Full project discussion",
                        "Full work discussion", "Example Author", "Example Journal",
                        "https://example.org/news", "https://example.org/project",
@@ -172,6 +174,18 @@ class SiteTest(unittest.TestCase):
         self.assertIn("https://example.org/resource", w)
         self.assertLessEqual(len(build.brief_summary({"summary": "long text " * 100})), 205)
         self.assertEqual(build.brief_summary({"summary": "Short **bold** text"}), "Short bold text")
+
+    def test_rich_description_safely_renders_markdown(self):
+        entry = {"summary": "**Bold** and *italic* with [paper](https://example.org/paper).\n\n- First\n- Second\n\n1. Step one\n2. Step two\n\n<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n![Photo](https://example.org/image.png)"}
+        markup = build.description_html(entry)
+        for tag in ("<strong>Bold</strong>", "<em>italic</em>", '<a href="https://example.org/paper">paper</a>', "<ul>", "<ol>", "<li>First</li>"):
+            self.assertIn(tag, markup)
+        self.assertNotIn("<script>", markup)
+        self.assertNotIn('href="javascript:', markup)
+        self.assertNotIn("<img", markup)
+        self.assertNotIn('href="http:', build.description_html({"summary": "[unsafe](http://example.org)"}))
+        self.assertEqual(build.brief_summary({"summary": "**Bold** and *italic* with [paper](https://example.org/paper)."}), "Bold and italic with paper.")
+        self.assertEqual(build.brief_summary({"brief_summary": "Custom short summary", "summary": "**long**"}), "Custom short summary")
 
     def test_empty_opportunity_is_hidden(self):
         original_load = build.load
