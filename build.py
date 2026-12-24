@@ -212,6 +212,17 @@ def brief_summary(entry):
     return textwrap.shorten(text, width=205, placeholder="…")
 
 
+def meta_description(text, fallback):
+    """Prefer a complete sentence when shortening a long introduction or excerpt."""
+    text = " ".join(text.split())
+    if len(text) > 190:
+        sentence = re.match(r".{60,189}[.!?](?=\s)", text)
+        text = sentence.group() if sentence else textwrap.shorten(text, width=190, placeholder="…")
+    if not text or text == "…":
+        text = " ".join(fallback.split())[:190]
+    return esc(text)
+
+
 def post_meta(kind, entry):
     if kind == "projects":
         return f'<p class="kicker">{esc(entry["area"])}</p>'
@@ -266,6 +277,7 @@ def render_pages():
     if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", site["email"]):
         raise ValueError("Contact email must be a single valid email address.")
     data.update({
+        "page_description": meta_description(site["intro"], site["full_name"]),
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
         "works": post_list("works", featured(works)),
         "opportunity": opportunity,
@@ -299,9 +311,17 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
 });
 </script>"""
 
-    def subpage(title, body):
-        shell = head + '<main id="main" tabindex="-1">' + body + "</main>" + foot
-        return Template(shell).substitute(dict(data, page_title=esc(title)))
+    def subpage(title, body, description):
+        shell = head + '<main id="main" tabindex="-1">$page_body</main>' + foot
+        return Template(shell).substitute(data, page_title=esc(title), page_body=body,
+                                          page_description=meta_description(description, title))
+
+    archive_descriptions = {
+        "projects": site["approach"],
+        "works": (f'Explore papers and other work from {site["name"]} on cognitive measurement, '
+                  'working memory and individual differences, with research materials where available.'),
+        "news": f'Read news from {site["name"]}, including conference presentations, research updates and lab activities.',
+    }
 
     for kind, entries in collections.items():
         archive, label, grid = ARCHIVES[kind]
@@ -311,7 +331,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
             f'<section class="section archive"><div class="wrap"><p class="back-link">{back_home}</p>'
             f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries, archive=True)}</div></div></section>'
         )
-        pages[archive] = subpage(label, body)
+        pages[archive] = subpage(label, body, archive_descriptions[kind])
         for entry in entries:
             back = f'<a href="{archive}">← {label}</a>'
             body = (
@@ -320,7 +340,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
                 f'<div class="post-summary">{description_html(entry)}</div>{post_links(kind, entry, full=True)}'
                 f'{images(entry, full=True)}</div></section>'
             )
-            markup = subpage(entry["title"], body)
+            markup = subpage(entry["title"], body, brief_summary(entry))
             pages[detail_name(kind, entry)] = markup.replace("</body>", script + "</body>")
     return pages
 
