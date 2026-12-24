@@ -32,6 +32,21 @@ class SiteTest(unittest.TestCase):
         self.assertIn(f'mailto:{build.esc(site["email"])}', page)
         self.assertIn('Email the lab', page)
 
+    def test_shared_header_logo_in_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            logo = output / "hand-logo-web.png"
+            self.assertEqual(logo.read_bytes(), (build.BASE / logo.name).read_bytes())
+            self.assertLess(logo.stat().st_size, (build.BASE / "hand-logo.png").stat().st_size)
+            self.assertFalse((output / "hand-logo.png").exists())
+            self.assertTrue((output / "index.html").is_file())
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    markup = page.read_text(encoding="utf-8")
+                    self.assertIn(f'class="mark" src="{logo.name}"', markup)
+                    self.assertNotIn("data:image/png;base64,", markup)
 
     def test_editor_changes_reach_site(self):
         data = {
