@@ -53,8 +53,8 @@ Saving is not the same as publishing. Merging is not the same as publishing eith
 
 ### Who does what?
 
-- **Student editors:** prepare and proofread content, save on `editorial`, and let the designated administrator know what changed.
-- **Administrators:** review content, approve changes, check the build, merge and publish, and manage access. Do not publish other people's pending drafts without their approval.
+- **Student editors** prepare assigned posts and approved images in Pages CMS, save on `editorial`, and tell Dr. Han Hao what is ready for review.
+- **Dr. Han Hao** reviews the full set of changes, checks the preview and build, merges approved changes into `main`, and publishes the website.
 - **Repository owner (also technical maintainer):** handles site settings, template or schema changes, permissions, and recovery.
 
 Actual technical permissions depend on GitHub and Pages CMS settings. See [access management](#6-website-administration-and-semester-maintenance).
@@ -68,6 +68,8 @@ Actual technical permissions depend on GitHub and Pages CMS settings. See [acces
 3. Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psychand.github.io/editorial).
 4. Check the project menu at the top of the sidebar each time you open the editor. If it shows `main`, open the menu, select **Branch: main**, then choose **`editorial`**. If `editorial` is missing, contact the lab administrator before editing.
 5. You should see the content sections listed below. Contact the administrator if the project or an assigned section is missing.
+
+**Before each session**, agree on who will edit each post. Work only on the assigned entries in **Lab news**, **Research projects**, or **Works** and their approved images. Other sections may be visible. Ask Dr. Hao before changing anything else, renaming files, or deleting posts or images.
 
 ### For administrators
 
@@ -91,7 +93,9 @@ Open the [HAND Lab Website Editor](https://app.pagescms.org/github/psychand/psyc
 2. To edit an existing item, open its title. For a new person, project, work, or news item, choose **New entry**.
 3. Complete the fields marked as required. Use clear, accurate, public-facing language. For a URL, enter the entire address, starting with `https://` (not just a domain or a local file path). Optional links can be left blank; if a link is provided, use a meaningful text label.
 4. Review the contents and select **Save** (or **Create entry** for a new item). Wait for confirmation. Unsaved drafts are local to your browser; saving records the change on GitHub.
-5. Tell the administrator which items you changed and whether they are ready for review. Include any relevant context or links.
+5. Send Dr. Hao one short message with the section, post title, changes and review status. Flag any unfinished items because everyone shares `editorial`. Your part is done after you send the message.
+
+> **Example** — I updated “HAND at Psychonomics 2026” in Lab news on `editorial` and added an approved photo. Ready for review. The Works entry is still in progress.
 
 If two editors changed the same item, the CMS may ask you to reconcile their changes. Check with the other editor before choosing between unfamiliar versions.
 
@@ -152,7 +156,7 @@ In the **Full description** field, use the visual editor toolbar to make text bo
 3. Enter a short **Image description (alt text)** describing what the image conveys. Add a **Caption** if useful.
 4. Repeat for each picture. For projects, turn on **Use as featured photo** for one picture only. For news and works, use **Show first in detail gallery** to select the opening picture. If no picture is marked, the first uploaded image is used; if several are marked, the first marked picture wins.
 5. Save the entry. Only project cards show a featured image (after the title, brief summary, and View details). Under **Featured thumbnail framing**, choose **Whole image** for a figure or poster, or **Fill frame** for a center-cropped photograph. The responsive thumbnail uses a consistent 16:10 frame. News and works show photos only on their detail pages. All detail pages show complete images in a manual slideshow (selected picture first), without cropping. A post with no photos shows no placeholder.
-6. To preview your saved edits without publishing, follow the preview steps below.
+6. To see how the photos will look before publication, ask Dr. Hao for a preview. Administrators can use the preview steps in Section 4.
 
 Only upload photos with permission for public use. Do not delete an image from Media while any entry still uses it. Removing a photo from an entry does not require deleting the media file.
 
@@ -220,7 +224,7 @@ If GitHub shows no differences between the branches, there is nothing to merge. 
 
 ### GitHub will not let me save to main or merge
 
-- If Pages CMS or GitHub refuses to save directly to `main` (including a repository rule violation such as `GH013`), this is expected when branch protection is active. Switch to `editorial`, save there, and open a pull request to `main`. Do not give Pages CMS a bypass or edit the protected branch directly.
+- If a save to `main` fails with a repository rule message such as `GH013`, keep a copy of your unsaved text, switch to `editorial`, reopen the entry, and check the latest version before saving there. Notify Dr. Hao so he can review the change and handle the pull request. Keep the protection on `main` in place.
 - **Required check pending / Expected:** open the pull request's **Checks** tab. Confirm it targets `main`, wait for the latest build, and check [Actions](https://github.com/psychand/psychand.github.io/actions) if no run appears. A new commit or update to the pull request may trigger the required check. An administrator should verify that the rule requires the **build** check, not **deploy**, which is skipped before merging.
 - **Review required:** ask an eligible administrator to review the request if approvals are required. GitHub does not let authors approve their own pull requests. A sole administrator can use the recommended zero required approvals while still reviewing the changes and waiting for the build.
 - **Branch is out of date:** if strict up-to-date checks are enabled, use **Update branch** on a conflict-free pull request, then wait for the checks again. If conflicts appear, follow the next section.
@@ -244,10 +248,21 @@ GitHub keeps a history of saved changes. Before publishing, correct the relevant
 
 ### Invite or remove student editors
 
-1. Open the [HAND Lab CMS project](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) as a repository manager.
-2. Open **Collaborators**, choose the invitation option, enter the approved editor's email address, and send the invitation. Ask them to sign in using that address.
-3. Verify the access they actually have. On hosted Pages CMS, restricting collaborators to a particular branch or collection using roles requires the Pro plan. Without such restrictions, collaborators can edit content exposed by the configuration on any accessible branch. In that case, editing only `editorial` is a team rule, not an enforced limit. Test protections before giving out access.
-4. On departure, remove the person from CMS Collaborators. If they also had GitHub access, review and remove that access separately where appropriate. Past saved edits remain in the repository history.
+**Before inviting anyone**
+
+- Invite students through Pages CMS. They need no GitHub account or repository write access. Check [GitHub access](https://github.com/psychand/psychand.github.io/settings/access) for existing direct or team permissions. In [Rulesets](https://github.com/psychand/psychand.github.io/settings/rules), confirm that `main` requires a pull request and a passing `build` check with no CMS bypass.
+- Free collaborators can edit all content and media exposed by `.pages.yml` and can rename and delete items by default. The lab asks them to edit only assigned posts on `editorial`. Enforcing branch or collection limits per person requires Pro. Keep publishing in GitHub because collaborators can run [actions added to the CMS](https://pagescms.org/docs/configuration/actions/) by default.
+
+**Onboarding**
+
+1. Open the [HAND Lab CMS project](https://app.pagescms.org/github/psychand/psychand.github.io/editorial) as a manager. Select **Collaborators** → **Invite collaborator** and invite each approved editor at their own email address.
+2. Send the editor the link in Section 2 and agree on one post to start with. Walk them through signing in with the invited address, confirming `editorial`, and saving one small, approved change.
+3. [Compare `editorial` with `main`](https://github.com/psychand/psychand.github.io/compare/main...editorial) to verify the change. A merge includes every pending edit on `editorial`. If any post is unfinished, pause the merge and check with its editor.
+
+**When an editor leaves**
+
+- Collect any unfinished work, remove the editor under **Collaborators**, and confirm their name is gone. Access continues until the editor leaves or a manager removes them.
+- Check GitHub access separately, including team membership. Remove any website permissions they no longer need. Review pending changes on `editorial` with the next editor. Past commits remain in the repository.
 
 See the official [Pages CMS collaborator guide](https://pagescms.org/docs/guides/collaborators/), [roles and permissions](https://pagescms.org/docs/guides/roles/), and the repository's [Settings](https://github.com/psychand/psychand.github.io/settings).
 
@@ -280,7 +295,7 @@ For a temporary review branch created for a technical task, deletion after a suc
 - Review member roles, biographies, photos and alumni status.
 - Check project summaries and new research outputs; update broken links and add approved news.
 - Review recruitment notices, FAQ and contact information; remove expired opportunities.
-- Check editor access and transfer maintenance responsibility if needed.
+- Review the Pages CMS collaborator list and GitHub access. Confirm who is responsible for each active post.
 - Review and publish the changes; verify the site on desktop and mobile.
 
 ## 7. Technical reference
