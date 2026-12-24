@@ -22,7 +22,8 @@
       "image": "/media/Projects/CABN_WMLVM_Fig7.jpg",
       "alt": "Hao et al. (2025) Figure 7: The structural regression model of the four factors of WM measures predicting WASI Verbal and Matrix T scores",
       "caption": "Hao et al. (2025) Figure 7: The structural regression model of the four factors of WM measures predicting WASI Verbal and Matrix T scores",
-      "featured": true
+      "featured": true,
+      "thumbnail_fit": "cover"
     }
   ]
 }
