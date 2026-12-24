@@ -1,4 +1,4 @@
-"""Render the public site from Pages CMS content. Python standard library only."""
+"""Render the public site from Pages CMS content. Render safe Markdown for full post descriptions."""
 import argparse
 import base64
 import datetime as dt
@@ -8,9 +8,11 @@ import json
 import re
 import shutil
 import textwrap
+from html.parser import HTMLParser
 from pathlib import Path
 from string import Template
 from urllib.parse import quote, unquote, urlsplit
+from markdown_it import MarkdownIt
 
 BASE = Path(__file__).resolve().parent
 GROUPS = ("Director", "Graduate Students", "Undergraduate Researchers", "Collaborators", "Alumni")
@@ -162,16 +164,54 @@ def post_links(kind, entry, full=False):
     return f'<div class="post-links">{"".join(links)}</div>' if links else ""
 
 
-def brief_summary(entry):
-    # Existing CMS entries keep their full summary; a custom teaser overrides the excerpt.
-    text = str(entry.get("brief_summary") or entry.get("summary") or "").strip()
-    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
-    return textwrap.shorten(text, width=205, placeholder="…")
+class SafeMarkdown(MarkdownIt):
+    """Keep raw HTML disabled and allow only the site's normal HTTPS links."""
+    def validateLink(self, url):
+        try:
+            parsed = urlsplit(url)
+            return (super().validateLink(url) and parsed.scheme == "https"
+                    and bool(parsed.hostname) and not parsed.username and not parsed.password)
+        except ValueError:
+            return False
+
+
+MARKDOWN = SafeMarkdown("commonmark", {"html": False, "breaks": True}).enable(["table", "strikethrough"])
+
+
+def image_as_text(renderer, tokens, index, options, env):
+    # Photos belong in the CMS's dedicated gallery fields, not embedded images.
+    return esc(tokens[index].content)
+
+
+MARKDOWN.add_render_rule("image", image_as_text)
+
+
+class PlainText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("br", "hr", "p", "li", "blockquote", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"):
+            self.parts.append(" ")
 
 
 def description_html(entry):
-    # Only allow a tiny explicit formatting feature (bold), after escaping all HTML.
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(entry.get("summary") or ""))
+    return MARKDOWN.render(str(entry.get("summary") or ""))
+
+
+def brief_summary(entry):
+    # A supplied plain-text teaser wins; otherwise derive text from the full Markdown.
+    text = str(entry.get("brief_summary") or "").strip()
+    if not text:
+        parser = PlainText()
+        parser.feed(description_html(entry))
+        text = "".join(parser.parts)
+    return textwrap.shorten(text, width=205, placeholder="…")
+
 
 def post_meta(kind, entry):
     if kind == "projects":
@@ -192,7 +232,7 @@ def post_card(kind, entry, archive=False):
     if kind == "news":
         meta = post_meta(kind, entry)
         return f'<article class="news-item">{meta}<div>{title}<p class="teaser">{esc(brief_summary(entry))}</p></div></article>'
-    return f'<article class="work"><div>{title}{post_links(kind, entry)}</div></article>'
+    return f'<article class="work"><div><div class="work-copy">{title}<p class="teaser">{esc(brief_summary(entry))}</p></div>{post_links(kind, entry)}</div></article>'
 
 
 def post_list(kind, entries, archive=False):
@@ -279,7 +319,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
             body = (
                 f'<section class="section"><div class="wrap post-detail"><p class="back-link">{back}</p>'
                 f'<h1>{esc(entry["title"])}</h1>{post_meta(kind, entry)}'
-                f'<p class="post-summary">{description_html(entry)}</p>{post_links(kind, entry, full=True)}'
+                f'<div class="post-summary">{description_html(entry)}</div>{post_links(kind, entry, full=True)}'
                 f'{images(entry, full=True)}</div></section>'
             )
             markup = subpage(entry["title"], body)
