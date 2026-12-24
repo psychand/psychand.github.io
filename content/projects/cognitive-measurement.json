@@ -12,5 +12,14 @@
       "label": "Kovacs & Conway (2019)",
       "url": "https://www.sciencedirect.com/science/article/abs/pii/S2211368119300658"
     }
+  ],
+  "photos": [
+    {
+      "image": "/media/Projects/cognitive-measurement.webp",
+      "alt": "Several curves converge at a mint diamond, representing different processes that contribute to one score.",
+      "caption": "Several cognitive processes can contribute to a single task score. AI-generated illustration.",
+      "featured": true,
+      "thumbnail_fit": "contain"
+    }
   ]
 }

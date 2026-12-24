@@ -1,6 +1,5 @@
 """Render the public site from Pages CMS content. Render safe Markdown for full post descriptions."""
 import argparse
-import base64
 import datetime as dt
 import html
 import hashlib
@@ -15,6 +14,9 @@ from urllib.parse import quote, unquote, urlsplit
 from markdown_it import MarkdownIt
 
 BASE = Path(__file__).resolve().parent
+SITE_URL = "https://psychand.github.io/"
+SHARE_IMAGE = "hand-lab-share.png"
+SITE_ASSETS = ("hand-logo-web.png", SHARE_IMAGE, "favicon.ico", "favicon-192.png", "apple-touch-icon.png")
 GROUPS = ("Director", "Graduate Students", "Undergraduate Researchers", "Collaborators", "Alumni")
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 
@@ -103,11 +105,16 @@ def photos(entry):
     return valid
 
 
-def photo_figure(photo, class_name="", thumbnail=False, detail_url=""):
+def action_label(action, entry):
+    """Keep the visible action first and identify its destination in a list of links."""
+    return esc(f'{action} for {entry["title"]}')
+
+
+def photo_figure(photo, class_name="", *, thumbnail_label="", detail_url=""):
     _, src, alt, caption, fit = photo
     img = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async">'
-    if thumbnail:
-        img = f'<a href="{detail_url}" aria-label="View project details">{img}</a>'
+    if thumbnail_label:
+        img = f'<a href="{detail_url}" aria-label="{thumbnail_label}">{img}</a>'
         return f'<figure class="post-photo featured-photo fit-{fit}">{img}</figure>'
     label = f'<figcaption>{caption}</figcaption>' if caption else ""
     return f'<figure class="post-photo {class_name}">{img}{label}</figure>'
@@ -118,7 +125,8 @@ def images(entry, full=False, detail_url=""):
     if not gallery:
         return ""
     if not full:
-        return photo_figure(gallery[0], thumbnail=True, detail_url=detail_url)
+        return photo_figure(gallery[0], thumbnail_label=action_label("View details", entry),
+                            detail_url=detail_url)
     if len(gallery) == 1:
         return photo_figure(gallery[0])
     # All images remain visible if scripts are unavailable; enhancement adds manual slides.
@@ -148,7 +156,8 @@ def post_links(kind, entry, full=False):
     if kind == "works":
         url = public_url(entry["link"])
         if url:
-            links.append(f'<a href="{url}">Open work</a>')
+            label = action_label("Open work", entry)
+            links.append(f'<a href="{url}" aria-label="{label}">Open work</a>')
         if full:
             url = public_url(entry.get("resource_url"))
             if url:
@@ -160,7 +169,9 @@ def post_links(kind, entry, full=False):
     if full:
         links.extend(supporting_links(entry))
     elif kind != "news":
-        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}">View details <span aria-hidden="true">→</span></a>')
+        label = action_label("View details", entry)
+        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}" aria-label="{label}">'
+                     'View details <span aria-hidden="true">→</span></a>')
     return f'<div class="post-links">{"".join(links)}</div>' if links else ""
 
 
@@ -211,6 +222,17 @@ def brief_summary(entry):
         parser.feed(description_html(entry))
         text = "".join(parser.parts)
     return textwrap.shorten(text, width=205, placeholder="…")
+
+
+def meta_description(text, fallback):
+    """Prefer a complete sentence when shortening a long introduction or excerpt."""
+    text = " ".join(text.split())
+    if len(text) > 190:
+        sentence = re.match(r".{60,189}[.!?](?=\s)", text)
+        text = sentence.group() if sentence else textwrap.shorten(text, width=190, placeholder="…")
+    if not text or text == "…":
+        text = " ".join(fallback.split())[:190]
+    return esc(text)
 
 
 def post_meta(kind, entry):
@@ -267,7 +289,10 @@ def render_pages():
     if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", site["email"]):
         raise ValueError("Contact email must be a single valid email address.")
     data.update({
-        "logo": "data:image/png;base64," + base64.b64encode((BASE / "hand-logo.png").read_bytes()).decode("ascii"),
+        "page_title": f'{data["s_name"]} | {data["s_full_name"]}',
+        "page_description": meta_description(site["intro"], site["full_name"]),
+        "page_url": SITE_URL,
+        "share_image": SITE_URL + SHARE_IMAGE,
         "css": (BASE / "styles.css").read_text(encoding="utf-8"),
         "works": post_list("works", featured(works)),
         "opportunity": opportunity,
@@ -283,7 +308,6 @@ def render_pages():
     _, foot = rest.split("</main>", 1)
     # Main navigation links return to the matching homepage section.
     head = re.sub(r'href="#(home|research|people|works|news|join)"', r'href="index.html#\1"', head)
-    head = head.replace("$s_name | $s_full_name", "$page_title | $s_name")
     script = """<script>
 document.querySelectorAll('.photo-gallery').forEach(gallery => {
   const slides = [...gallery.querySelectorAll('.slide')];
@@ -301,9 +325,18 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
 });
 </script>"""
 
-    def subpage(title, body):
-        shell = head + '<main id="main" tabindex="-1">' + body + "</main>" + foot
-        return Template(shell).substitute(dict(data, page_title=esc(title)))
+    def subpage(filename, title, body, description):
+        shell = head + '<main id="main" tabindex="-1">$page_body</main>' + foot
+        return Template(shell).substitute(data, page_title=f'{esc(title)} | {data["s_name"]}',
+                                          page_url=SITE_URL + filename, page_body=body,
+                                          page_description=meta_description(description, title))
+
+    archive_descriptions = {
+        "projects": site["approach"],
+        "works": (f'Explore papers and other work from {site["name"]} on cognitive measurement, '
+                  'working memory and individual differences, with research materials where available.'),
+        "news": f'Read news from {site["name"]}, including conference presentations, research updates and lab activities.',
+    }
 
     for kind, entries in collections.items():
         archive, label, grid = ARCHIVES[kind]
@@ -313,7 +346,7 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
             f'<section class="section archive"><div class="wrap"><p class="back-link">{back_home}</p>'
             f'<h1>{label}</h1><div class="{grid}">{post_list(kind, entries, archive=True)}</div></div></section>'
         )
-        pages[archive] = subpage(label, body)
+        pages[archive] = subpage(archive, label, body, archive_descriptions[kind])
         for entry in entries:
             back = f'<a href="{archive}">← {label}</a>'
             body = (
@@ -322,8 +355,9 @@ document.querySelectorAll('.photo-gallery').forEach(gallery => {
                 f'<div class="post-summary">{description_html(entry)}</div>{post_links(kind, entry, full=True)}'
                 f'{images(entry, full=True)}</div></section>'
             )
-            markup = subpage(entry["title"], body)
-            pages[detail_name(kind, entry)] = markup.replace("</body>", script + "</body>")
+            filename = detail_name(kind, entry)
+            markup = subpage(filename, entry["title"], body, brief_summary(entry))
+            pages[filename] = markup.replace("</body>", script + "</body>")
     return pages
 
 
@@ -352,6 +386,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     for filename, page in pages.items():
         (output / filename).write_text(page, encoding="utf-8")
+    for asset in SITE_ASSETS:
+        shutil.copy2(BASE / asset, output)
     copy_media(output)
     print(f"Built {output / 'index.html'}")
 

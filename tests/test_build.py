@@ -1,4 +1,7 @@
 """Content-to-page smoke tests, without adding demo entries to the repository."""
+import html
+import re
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,6 +35,130 @@ class SiteTest(unittest.TestCase):
         self.assertIn(f'mailto:{build.esc(site["email"])}', page)
         self.assertIn('Email the lab', page)
 
+    def test_page_descriptions(self):
+        entries = {
+            "projects": [{"title": "Project", "area": "Methods",
+                          "brief_summary": 'A "test" & a $5 reward < $10.', "summary": "Long description."}],
+            "news": [{"title": "Conference", "date": "2026-01-01", "brief_summary": "  ",
+                      "summary": "Read **our** [poster](https://example.org).\n\nMore news."}],
+            "works": [{"title": "Methods & measures", "year": 2026,
+                       "authors": "Author", "venue": "Journal", "link": "https://example.org"}],
+            "people": [],
+        }
+        with patch.object(build, "collection", side_effect=entries.__getitem__):
+            pages = build.render_pages()
+        descriptions = {}
+        for name, page in pages.items():
+            with self.subTest(name=name):
+                tags = re.findall(r'<meta name="description" content="([^"]*)">', page)
+                self.assertEqual(len(tags), 1)
+                descriptions[name] = html.unescape(tags[0])
+                self.assertTrue(descriptions[name].strip())
+                self.assertLessEqual(len(descriptions[name]), 190)
+        self.assertEqual(len(set(descriptions.values())), len(pages))
+        for kind, expected in (
+            ("projects", 'A "test" & a $5 reward < $10.'),
+            ("news", "Read our poster. More news."),
+            ("works", "Methods & measures"),
+        ):
+            filename = build.detail_name(kind, entries[kind][0])
+            self.assertEqual(descriptions[filename], expected)
+        site = build.load(build.BASE / "content" / "site.json")
+        self.assertIn(f'<p class="lede">{build.esc(site["intro"])}</p>', pages["index.html"])
+
+    def test_description_shortening_and_escaping(self):
+        sentence = "Several processes can influence how people perform on a single task."
+        self.assertEqual(build.meta_description(sentence + " More" * 60, "Title"), sentence)
+        short = build.meta_description("task " * 90, "Title")
+        self.assertLessEqual(len(short), 190)
+        self.assertTrue(short.endswith("task…"))
+        self.assertEqual(build.meta_description('"><img src=x>', "Title"), "&quot;&gt;&lt;img src=x&gt;")
+        self.assertEqual(build.meta_description("x" * 300, "A & B"), "A &amp; B")
+
+    def test_sharing_metadata_in_built_pages(self):
+        root = "https://psychand.github.io/"
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            image = output / "hand-lab-share.png"
+            png = image.read_bytes()
+            self.assertEqual(png, (build.BASE / image.name).read_bytes())
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", png[16:24]), (1200, 630))
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    head = page.read_text(encoding="utf-8").split("</head>", 1)[0]
+                    tags = re.findall(r'<meta property="og:([^"]+)" content="([^"]*)">', head)
+                    og = dict(tags)
+                    self.assertEqual(len(tags), len(og))
+                    self.assertEqual(og["url"], root if page.name == "index.html" else root + page.name)
+                    self.assertEqual(og["title"], re.search(r"<title>(.*?)</title>", head, re.S)[1])
+                    self.assertEqual(og["description"], re.search(r'<meta name="description" content="([^"]*)">', head)[1])
+                    self.assertEqual(og["type"], "website")
+                    self.assertEqual(og["image"], root + image.name)
+                    self.assertEqual(og["image:type"], "image/png")
+                    self.assertEqual((og["image:width"], og["image:height"]), ("1200", "630"))
+                    self.assertIn("HAND Lab", og["image:alt"])
+                    self.assertIn('<meta name="twitter:card" content="summary_large_image">', head)
+
+    def test_sharing_follows_new_and_edited_posts(self):
+        post = {"_stem": "Spring update", "date": "2027-01-01", "title": 'A & B "study"',
+                "summary": "Our **first** update."}
+        data = {"projects": [], "works": [], "people": [], "news": [post]}
+        filename = build.detail_name("news", post)
+        with patch.object(build, "collection", side_effect=data.__getitem__):
+            original = build.render_pages()[filename]
+            post.update(title="New <results>", brief_summary='A "second" update & more.')
+            revised = build.render_pages()[filename]
+        for page in (original, revised):
+            self.assertIn(f'<meta property="og:url" content="https://psychand.github.io/{filename}">', page)
+        self.assertIn('property="og:title" content="A &amp; B &quot;study&quot; | ', original)
+        self.assertIn('property="og:description" content="Our first update."', original)
+        self.assertIn('property="og:title" content="New &lt;results&gt; | ', revised)
+        self.assertIn('property="og:description" content="A &quot;second&quot; update &amp; more."', revised)
+
+    def test_tab_and_bookmark_icons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            ico = (output / "favicon.ico").read_bytes()
+            self.assertEqual(ico, (build.BASE / "favicon.ico").read_bytes())
+            # The ICO directory has a six-byte header and one 16-byte entry per size.
+            self.assertEqual(struct.unpack_from("<HHH", ico), (0, 1, 3))
+            for index, size in enumerate((16, 32, 48)):
+                width, height, length, offset = struct.unpack_from("<BB6xII", ico, 6 + index * 16)
+                self.assertEqual((width, height), (size, size))
+                self.assertGreater(length, 0)
+                self.assertLessEqual(offset + length, len(ico))
+            for name, size in (("favicon-192.png", 192), ("apple-touch-icon.png", 180)):
+                png = (output / name).read_bytes()
+                self.assertEqual(png, (build.BASE / name).read_bytes())
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(struct.unpack_from(">II", png, 16), (size, size))
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    head = page.read_text(encoding="utf-8").split("</head>", 1)[0]
+                    self.assertIn('<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">', head)
+                    self.assertIn('<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">', head)
+                    self.assertIn('<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">', head)
+
+    def test_shared_header_logo_in_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            logo = output / "hand-logo-web.png"
+            self.assertEqual(logo.read_bytes(), (build.BASE / logo.name).read_bytes())
+            self.assertLess(logo.stat().st_size, (build.BASE / "hand-logo.png").stat().st_size)
+            self.assertFalse((output / "hand-logo.png").exists())
+            self.assertTrue((output / "index.html").is_file())
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    markup = page.read_text(encoding="utf-8")
+                    self.assertIn(f'class="mark" src="{logo.name}"', markup)
+                    self.assertNotIn("data:image/png;base64,", markup)
 
     def test_editor_changes_reach_site(self):
         data = {
@@ -89,6 +216,34 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'href="{archive}"', pages["index.html"])
         self.assertEqual(build.featured([{"title": str(i)} for i in range(4)]),
                          [{"title": str(i)} for i in range(3)])
+
+    def test_post_action_names_follow_title_edits(self):
+        project = {"title": "Project", "_stem": "project", "area": "Methods",
+                   "summary": "A task.", "photos": [{"image": "/media/task.png", "alt": "Task diagram"}]}
+        work = {"title": "Paper", "_stem": "paper", "authors": "Author", "year": 2026,
+                "venue": "Journal", "summary": "A study.", "link": "https://example.org/paper"}
+        data = {"projects": [project], "works": [work], "people": [], "news": []}
+        project_page = build.detail_name("projects", project)
+        work_page = build.detail_name("works", work)
+        with patch.object(build, "collection", side_effect=data.__getitem__), \
+                patch.object(build, "media_src", return_value="media/task.png"):
+            for suffix in ("", ' "A & B" <revised>'):
+                project["title"] = "Project" + suffix
+                work["title"] = "Paper" + suffix
+                pages = build.render_pages()
+                for entry, target, archive in ((project, project_page, "research.html"),
+                                               (work, work_page, "works.html")):
+                    title = html.escape(entry["title"])
+                    details = f'href="{target}" aria-label="View details for {title}"'
+                    for name in ("index.html", archive):
+                        with self.subTest(page=name, title=title):
+                            self.assertIn(f'{details}>View details <span aria-hidden="true">→</span>', pages[name])
+                            if entry is project:
+                                self.assertIn(f'{details}><img src="media/task.png" alt="Task diagram"', pages[name])
+                for name in ("index.html", "works.html", work_page):
+                    self.assertIn(f'href="https://example.org/paper" aria-label="Open work for '
+                                  f'{html.escape(work["title"])}">Open work</a>', pages[name])
+                self.assertNotIn("View details for", pages[project_page])
 
     def test_optional_photos_and_additional_links(self):
         with tempfile.TemporaryDirectory() as tmp:
