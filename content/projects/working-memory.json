@@ -1,7 +1,8 @@
 {
   "title": "Working memory and attention control",
-  "area": "Individual differences",
+  "area": "Cognition",
   "order": 2,
+  "brief_summary": "We study how working memory and attention control contribute to individual differences in the ability to maintain and use information.",
   "summary": "Working memory allows us to maintain and use information while thinking and acting. We examine how performance across different working memory tasks reflects shared cognitive abilities, attention control, and demands specific to each task. Our research combines cognitive experiments and psychometric modeling to better understand the structure and measurement of working memory capacity.",
   "link": "https://link.springer.com/article/10.3758/s13415-025-01310-3",
   "link_label": "Read the working memory CFA study",
@@ -23,6 +24,5 @@
       "caption": "Hao et al. (2025) Figure 7",
       "featured": true
     }
-  ],
-  "brief_summary": "We study how working memory and attention control contribute to individual differences in the ability to maintain and use information."
+  ]
 }
