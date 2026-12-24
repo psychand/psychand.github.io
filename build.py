@@ -102,11 +102,16 @@ def photos(entry):
     return valid
 
 
-def photo_figure(photo, class_name="", thumbnail=False, detail_url=""):
+def action_label(action, entry):
+    """Keep the visible action first and identify its destination in a list of links."""
+    return esc(f'{action} for {entry["title"]}')
+
+
+def photo_figure(photo, class_name="", *, thumbnail_label="", detail_url=""):
     _, src, alt, caption, fit = photo
     img = f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async">'
-    if thumbnail:
-        img = f'<a href="{detail_url}" aria-label="View project details">{img}</a>'
+    if thumbnail_label:
+        img = f'<a href="{detail_url}" aria-label="{thumbnail_label}">{img}</a>'
         return f'<figure class="post-photo featured-photo fit-{fit}">{img}</figure>'
     label = f'<figcaption>{caption}</figcaption>' if caption else ""
     return f'<figure class="post-photo {class_name}">{img}{label}</figure>'
@@ -117,7 +122,8 @@ def images(entry, full=False, detail_url=""):
     if not gallery:
         return ""
     if not full:
-        return photo_figure(gallery[0], thumbnail=True, detail_url=detail_url)
+        return photo_figure(gallery[0], thumbnail_label=action_label("View details", entry),
+                            detail_url=detail_url)
     if len(gallery) == 1:
         return photo_figure(gallery[0])
     # All images remain visible if scripts are unavailable; enhancement adds manual slides.
@@ -147,7 +153,8 @@ def post_links(kind, entry, full=False):
     if kind == "works":
         url = public_url(entry["link"])
         if url:
-            links.append(f'<a href="{url}">Open work</a>')
+            label = action_label("Open work", entry)
+            links.append(f'<a href="{url}" aria-label="{label}">Open work</a>')
         if full:
             url = public_url(entry.get("resource_url"))
             if url:
@@ -159,7 +166,9 @@ def post_links(kind, entry, full=False):
     if full:
         links.extend(supporting_links(entry))
     elif kind != "news":
-        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}">View details <span aria-hidden="true">→</span></a>')
+        label = action_label("View details", entry)
+        links.append(f'<a class="details-link" href="{detail_name(kind, entry)}" aria-label="{label}">'
+                     'View details <span aria-hidden="true">→</span></a>')
     return f'<div class="post-links">{"".join(links)}</div>' if links else ""
 
 
