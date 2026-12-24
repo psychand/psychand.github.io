@@ -1,4 +1,6 @@
 """Content-to-page smoke tests, without adding demo entries to the repository."""
+import html
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +33,46 @@ class SiteTest(unittest.TestCase):
         self.assertIn(".hero .wrap > div > .kicker{font-size:1.2rem", page)
         self.assertIn(f'mailto:{build.esc(site["email"])}', page)
         self.assertIn('Email the lab', page)
+
+    def test_page_descriptions(self):
+        entries = {
+            "projects": [{"title": "Project", "area": "Methods",
+                          "brief_summary": 'A "test" & a $5 reward < $10.', "summary": "Long description."}],
+            "news": [{"title": "Conference", "date": "2026-01-01", "brief_summary": "  ",
+                      "summary": "Read **our** [poster](https://example.org).\n\nMore news."}],
+            "works": [{"title": "Methods & measures", "year": 2026,
+                       "authors": "Author", "venue": "Journal", "link": "https://example.org"}],
+            "people": [],
+        }
+        with patch.object(build, "collection", side_effect=entries.__getitem__):
+            pages = build.render_pages()
+        descriptions = {}
+        for name, page in pages.items():
+            with self.subTest(name=name):
+                tags = re.findall(r'<meta name="description" content="([^"]*)">', page)
+                self.assertEqual(len(tags), 1)
+                descriptions[name] = html.unescape(tags[0])
+                self.assertTrue(descriptions[name].strip())
+                self.assertLessEqual(len(descriptions[name]), 190)
+        self.assertEqual(len(set(descriptions.values())), len(pages))
+        for kind, expected in (
+            ("projects", 'A "test" & a $5 reward < $10.'),
+            ("news", "Read our poster. More news."),
+            ("works", "Methods & measures"),
+        ):
+            filename = build.detail_name(kind, entries[kind][0])
+            self.assertEqual(descriptions[filename], expected)
+        site = build.load(build.BASE / "content" / "site.json")
+        self.assertIn(f'<p class="lede">{build.esc(site["intro"])}</p>', pages["index.html"])
+
+    def test_description_shortening_and_escaping(self):
+        sentence = "Several processes can influence how people perform on a single task."
+        self.assertEqual(build.meta_description(sentence + " More" * 60, "Title"), sentence)
+        short = build.meta_description("task " * 90, "Title")
+        self.assertLessEqual(len(short), 190)
+        self.assertTrue(short.endswith("task…"))
+        self.assertEqual(build.meta_description('"><img src=x>', "Title"), "&quot;&gt;&lt;img src=x&gt;")
+        self.assertEqual(build.meta_description("x" * 300, "A & B"), "A &amp; B")
 
     def test_shared_header_logo_in_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
