@@ -118,6 +118,32 @@ class SiteTest(unittest.TestCase):
         self.assertIn('property="og:title" content="New &lt;results&gt; | ', revised)
         self.assertIn('property="og:description" content="A &quot;second&quot; update &amp; more."', revised)
 
+    def test_tab_and_bookmark_icons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("sys.argv", ["build.py", "--output", tmp]):
+                build.main()
+            output = Path(tmp)
+            ico = (output / "favicon.ico").read_bytes()
+            self.assertEqual(ico, (build.BASE / "favicon.ico").read_bytes())
+            # The ICO directory has a six-byte header and one 16-byte entry per size.
+            self.assertEqual(struct.unpack_from("<HHH", ico), (0, 1, 3))
+            for index, size in enumerate((16, 32, 48)):
+                width, height, length, offset = struct.unpack_from("<BB6xII", ico, 6 + index * 16)
+                self.assertEqual((width, height), (size, size))
+                self.assertGreater(length, 0)
+                self.assertLessEqual(offset + length, len(ico))
+            for name, size in (("favicon-192.png", 192), ("apple-touch-icon.png", 180)):
+                png = (output / name).read_bytes()
+                self.assertEqual(png, (build.BASE / name).read_bytes())
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(struct.unpack_from(">II", png, 16), (size, size))
+            for page in output.glob("*.html"):
+                with self.subTest(page=page.name):
+                    head = page.read_text(encoding="utf-8").split("</head>", 1)[0]
+                    self.assertIn('<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">', head)
+                    self.assertIn('<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">', head)
+                    self.assertIn('<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">', head)
+
     def test_shared_header_logo_in_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             with patch("sys.argv", ["build.py", "--output", tmp]):
