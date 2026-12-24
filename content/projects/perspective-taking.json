@@ -10,8 +10,8 @@
   "photos": [
     {
       "image": "/media/Projects/perspective-taking.webp",
-      "alt": "Two people look at different faces of a cube. One sees a circle and the other sees a triangle.",
-      "caption": "What does the other person see from where they stand? AI-generated illustration.",
+      "alt": "A wireframe cube with overlapping mint and lavender faces can be seen from two perspectives.",
+      "caption": "Which face of the cube appears closer to you? AI-generated illustration.",
       "featured": true,
       "thumbnail_fit": "contain"
     }
