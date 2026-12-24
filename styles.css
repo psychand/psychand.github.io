@@ -56,7 +56,7 @@
 #main > section[id].section{padding-block:clamp(2.25rem,5vh,3.9rem)}
 #main > section[id] .section-intro{margin:.75rem 0 1.1rem;max-width:58rem}
 #main > section[id] .kicker{margin-bottom:.55rem}
-#research .cards{margin:1.2rem 0 0;align-items:stretch;gap:clamp(.75rem,1.5vw,1.2rem)}
+#research .cards{margin:1.2rem 0 0;align-items:start;gap:clamp(.75rem,1.5vw,1.2rem)}
 .card{padding:clamp(.95rem,1.6vw,1.25rem);overflow-wrap:anywhere}
 .card-copy{width:100%;flex:1}
 .card h3{font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.28}
